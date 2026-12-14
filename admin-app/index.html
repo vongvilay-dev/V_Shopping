@@ -102,6 +102,8 @@
 
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #047857; }
     .btn-dark { background: var(--primary); color: #fff; }
     .btn-dark:hover { background: #1e293b; }
     .btn-light { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
@@ -213,6 +215,28 @@
       border: 1px solid var(--border);
       font-size: 12.5px;
       background: #fff;
+    }
+
+    .fx-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .fx-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .fx-inline-hint {
@@ -395,10 +419,10 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="prodPrice">ລາຄາ (LAK)</label>
+              <label for="prodPrice">ລາຄາຂາຍ (LAK)</label>
               <input type="number" id="prodPrice" min="0" required />
               <div class="fx-inline-row">
-                <input type="number" id="prodFxInput" min="0" step="any" placeholder="ປ້ອນເງິນຕ່າງປະເທດ..." />
+                <input type="number" id="prodFxInput" min="0" step="any" placeholder="ປ້ອນຕົ້ນທຶນເງິນຕ່າງປະເທດ..." />
                 <select id="prodFxCurrency">
                   <option value="USD">USD ($)</option>
                   <option value="THB">THB (฿)</option>
@@ -407,7 +431,14 @@
                 </select>
                 <button type="button" class="btn btn-light" id="prodFxApplyBtn" style="padding:7px 11px;font-size:12px;">ແປງເປັນ LAK</button>
               </div>
-              <small class="fx-inline-hint" id="prodFxHint">ກົດ "ແປງເປັນ LAK" ເພື່ອດຶງເລດ Real-time ແລ້ວໃສ່ລາຄາກີບອັດຕະໂນມັດ</small>
+              <div class="fx-toggle-row">
+                <label class="fx-toggle-label">
+                  <input type="checkbox" id="prodAutoMarkup60" checked />
+                  <span>ບວກກຳໄລ 60% ອັດຕະໂນມັດ</span>
+                </label>
+                <button type="button" class="btn btn-success" id="prodMarkup60Btn" style="padding:5px 10px;font-size:12px;">+60% ກຳໄລ</button>
+              </div>
+              <small class="fx-inline-hint" id="prodFxHint">ປ້ອນເງິນຕ່າງປະເທດແລ້ວກົດ "ແປງເປັນ LAK" ເພື່ອຄິດໄລ່ຕົ້ນທຶນ + ກຳໄລ 60%</small>
             </div>
             <div class="form-group">
               <label for="prodBadge">ປ້າຍ (Badge)</label>
