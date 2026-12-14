@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VONGVILAY STORE — ຮ້ານຄ້າອອນລາຍນ໌ຄົບວົງຈອນ</title>
+  <title>VONGVILAY STORE — ຮ້ານຄ້າອອນລາຍນ໌ຄົບວົງຈອນtitle>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Lao:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -116,7 +116,7 @@
       padding: 8px 11px; border-radius: 10px; font-size: 12.5px;
       font-weight: 600; border: 1px solid var(--border);
       background: var(--surface); transition: 0.15s ease;
-      white-space: nowrap;
+      white-space: nowrap; text-decoration: none;
     }
     .btn-ghost:hover { background: var(--surface-2); }
 
@@ -318,6 +318,7 @@
       background: #3b82f6; color: #fff; padding: 10px 18px;
       border-radius: 11px; font-weight: 700; font-size: 13.5px;
       transition: 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
     }
     .btn-accent:hover { background: #2563eb; }
 
@@ -349,98 +350,6 @@
       word-break: break-word;
     }
     .hero-stat span { font-size: 12px; color: #cbd5e1; }
-
-    .admin-pay-panel {
-      display: none;
-      background: var(--surface);
-      border: 1px solid #bfdbfe;
-      border-radius: var(--radius);
-      padding: clamp(16px, 3vw, 22px);
-      margin-bottom: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-    body.admin-active .admin-pay-panel { display: block; }
-
-    .admin-panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .admin-panel-head h2 {
-      font-size: clamp(16px, 2.8vw, 18px);
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .pay-channel-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-      gap: 12px;
-    }
-
-    .pay-channel-card {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .pay-channel-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .pay-type-pill {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-    .pay-type-pill.wallet {
-      background: #ecfdf5;
-      color: #047857;
-    }
-
-    .pay-channel-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      word-break: break-word;
-    }
-    .pay-channel-meta {
-      font-size: 12.5px;
-      color: var(--muted);
-      word-break: break-word;
-    }
-    .pay-channel-qr-preview {
-      width: 100%;
-      max-height: 150px;
-      object-fit: contain;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px;
-    }
-    .pay-channel-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: auto;
-      padding-top: 6px;
-    }
 
     .toolbar {
       display: flex; flex-wrap: wrap; align-items: center;
@@ -542,24 +451,6 @@
       border: 1px solid var(--border); white-space: nowrap;
     }
     .btn-view:hover { background: #e2e8f0; }
-
-    .admin-card-actions {
-      display: none; gap: 6px; margin-top: 8px; padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
-    body.admin-active .admin-card-actions { display: flex; }
-
-    .btn-admin-edit {
-      flex: 1; padding: 6px 8px; border-radius: 8px; font-size: 12px;
-      font-weight: 700; background: var(--accent-soft); color: var(--accent);
-    }
-    .btn-admin-edit:hover { background: #dbeafe; }
-
-    .btn-admin-del {
-      flex: 1; padding: 6px 8px; border-radius: 8px; font-size: 12px;
-      font-weight: 700; background: #fef2f2; color: var(--danger);
-    }
-    .btn-admin-del:hover { background: #fee2e2; }
 
     .empty {
       grid-column: 1 / -1; text-align: center; padding: 48px 18px;
@@ -820,412 +711,280 @@
       .sort-select { width: 100%; }
       .drawer { max-width: 100%; }
     }
-  </style>
-</head>
+  style>
+head>
 <body>
-  <div class="topbar" id="topbarText"></div>
+  <div class="topbar" id="topbarText">div>
 
   <header>
     <div class="container nav-inner">
       <button class="brand" onclick="navigateToCatalog(true)" aria-label="VONGVILAY STORE Home">
-        <div class="brand-mark">V</div>
+        <div class="brand-mark">Vdiv>
         <div>
-          <div class="brand-name">VONGVILAY STORE</div>
-          <div class="brand-sub" id="brandSub"></div>
-        </div>
-      </button>
+          <div class="brand-name">VONGVILAY STOREdiv>
+          <div class="brand-sub" id="brandSub">div>
+        div>
+      button>
 
       <div class="nav-controls">
         <select id="langSelect" class="lang-select" aria-label="Language selector">
-          <option value="lo">ພາສາລາວ</option>
-          <option value="th">ไทย</option>
-          <option value="vi">Tiếng Việt</option>
-          <option value="en">English</option>
-        </select>
+          <option value="lo">ພາສາລາວoption>
+          <option value="th">ไทยoption>
+          <option value="vi">Tiếng Việtoption>
+          <option value="en">Englishoption>
+        select>
 
-        <button class="btn-ghost" id="adminToggleBtn" onclick="toggleAdminMode()"></button>
-
-        <button class="btn-ghost" id="addProdBtn" style="display: none;" onclick="openAddProductModal()">
-          <span>➕</span>
-          <span id="addProdBtnLabel"></span>
-        </button>
-
-        <button class="btn-ghost" id="addPayChannelBtn" style="display: none;" onclick="openPayChannelModal()">
-          <span>💳</span>
-          <span id="addPayChannelBtnLabel"></span>
-        </button>
+        <a href="admin.html" class="btn-ghost" id="adminPortalLink">a>
 
         <button class="btn-ghost" onclick="syncAllFromGoogleSheet(true)" title="Sync">
-          <span>🔄</span>
-          <span id="syncProdBtnLabel"></span>
-        </button>
+          <span>🔄span>
+          <span id="syncProdBtnLabel">span>
+        button>
 
         <button class="btn-ghost" onclick="openOrdersModal()">
-          <span>🧾</span>
-          <span id="ordersBtnLabel"></span>
-          <span class="badge-count" id="ordersCount">0</span>
-        </button>
+          <span>🧾span>
+          <span id="ordersBtnLabel">span>
+          <span class="badge-count" id="ordersCount">0span>
+        button>
 
         <button class="btn-cart" onclick="openCart()">
-          <span>🛒</span>
-          <span id="cartBtnLabel"></span>
-          <span class="badge-count" id="cartCount">0</span>
-        </button>
-      </div>
-    </div>
-  </header>
+          <span>🛒span>
+          <span id="cartBtnLabel">span>
+          <span class="badge-count" id="cartCount">0span>
+        button>
+      div>
+    div>
+  header>
 
   <main class="container">
     <div id="storefrontView">
       <section class="hero">
         <div class="hero-card">
           <div>
-            <div class="hero-pill" id="heroPill"></div>
-            <h1 id="heroTitle"></h1>
-            <p id="heroDesc"></p>
+            <div class="hero-pill" id="heroPill">div>
+            <h1 id="heroTitle">h1>
+            <p id="heroDesc">p>
             <div class="hero-actions">
-              <a href="#catalog" class="btn-accent" id="heroShopCta"></a>
-              <button class="btn-outline-light" onclick="applyPromoPreset()" id="heroPromoCta"></button>
-            </div>
-          </div>
+              <a href="#catalog" class="btn-accent" id="heroShopCta">a>
+              <button class="btn-outline-light" onclick="applyPromoPreset()" id="heroPromoCta">button>
+            div>
+          div>
 
           <div class="hero-panel">
             <div class="hero-stat-grid">
               <div class="hero-stat">
-                <strong>100%</strong>
-                <span id="stat1"></span>
-              </div>
+                <strong>100%strong>
+                <span id="stat1">span>
+              div>
               <div class="hero-stat">
-                <strong>24/7</strong>
-                <span id="stat2"></span>
-              </div>
+                <strong>24/7strong>
+                <span id="stat2">span>
+              div>
               <div class="hero-stat">
-                <strong>SAVE10</strong>
-                <span id="stat3"></span>
-              </div>
+                <strong>SAVE10strong>
+                <span id="stat3">span>
+              div>
               <div class="hero-stat">
-                <strong>+856 20 9694 4959</strong>
-                <span id="stat4"></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="admin-pay-panel" id="adminPayPanel">
-        <div class="admin-panel-head">
-          <h2 id="adminPayPanelTitle"></h2>
-          <button type="button" class="btn-accent" onclick="openPayChannelModal()">
-            <span>➕</span>
-            <span id="adminPayAddBtnLabel"></span>
-          </button>
-        </div>
-        <div class="pay-channel-grid" id="adminPayChannelGrid"></div>
-      </section>
+                <strong>+856 20 9694 4959strong>
+                <span id="stat4">span>
+              div>
+            div>
+          div>
+        div>
+      section>
 
       <section id="catalog">
         <div class="toolbar">
-          <div class="categories" id="categoryList"></div>
+          <div class="categories" id="categoryList">div>
 
           <div class="search-sort">
             <div class="search-box">
-              <span class="search-icon">🔍</span>
+              <span class="search-icon">🔍span>
               <input type="search" id="searchInput" oninput="renderProducts()" />
-            </div>
+            div>
             <select id="sortSelect" class="sort-select" onchange="renderProducts()">
-              <option value="featured" id="sortFeatured"></option>
-              <option value="price-asc" id="sortPriceAsc"></option>
-              <option value="price-desc" id="sortPriceDesc"></option>
-              <option value="rating" id="sortRating"></option>
-            </select>
-          </div>
-        </div>
+              <option value="featured" id="sortFeatured">option>
+              <option value="price-asc" id="sortPriceAsc">option>
+              <option value="price-desc" id="sortPriceDesc">option>
+              <option value="rating" id="sortRating">option>
+            select>
+          div>
+        div>
 
-        <div class="grid" id="productGrid"></div>
-      </section>
+        <div class="grid" id="productGrid">div>
+      section>
 
       <section class="contact-strip" id="storeContactSection">
-        <h2 id="contactTitle"></h2>
-        <p id="contactDesc"></p>
+        <h2 id="contactTitle">h2>
+        <p id="contactDesc">p>
         <div class="contact-grid">
           <div class="contact-box">
             <div>
-              <div class="contact-box-label" id="contactOwnerLabel"></div>
-              <div class="contact-box-val">Von Dl (@Von7878)</div>
-            </div>
-            <button class="btn-copy" onclick="copyContactValue('Von Dl (@Von7878)')">Copy</button>
-          </div>
+              <div class="contact-box-label" id="contactOwnerLabel">div>
+              <div class="contact-box-val">Von Dl (@Von7878)div>
+            div>
+            <button class="btn-copy" onclick="copyContactValue('Von Dl (@Von7878)')">Copybutton>
+          div>
           <div class="contact-box">
             <div>
-              <div class="contact-box-label" id="contactWaLabel"></div>
-              <div class="contact-box-val">+8562096944959</div>
-            </div>
-            <button class="btn-copy" onclick="copyContactValue('+8562096944959')">Copy</button>
-          </div>
+              <div class="contact-box-label" id="contactWaLabel">div>
+              <div class="contact-box-val">+8562096944959div>
+            div>
+            <button class="btn-copy" onclick="copyContactValue('+8562096944959')">Copybutton>
+          div>
           <div class="contact-box">
             <div>
-              <div class="contact-box-label" id="contactPhoneLabel"></div>
-              <div class="contact-box-val">+84 94 3782971</div>
-            </div>
-            <button class="btn-copy" onclick="copyContactValue('+84 94 3782971')">Copy</button>
-          </div>
+              <div class="contact-box-label" id="contactPhoneLabel">div>
+              <div class="contact-box-val">+84 94 3782971div>
+            div>
+            <button class="btn-copy" onclick="copyContactValue('+84 94 3782971')">Copybutton>
+          div>
           <div class="contact-box">
             <div>
-              <div class="contact-box-label" id="contactEmailLabel"></div>
-              <div class="contact-box-val">Saisathomevongvilay@gmail.com</div>
-            </div>
-            <button class="btn-copy" onclick="copyContactValue('Saisathomevongvilay@gmail.com')">Copy</button>
-          </div>
-        </div>
-      </section>
-    </div>
+              <div class="contact-box-label" id="contactEmailLabel">div>
+              <div class="contact-box-val">Saisathomevongvilay@gmail.comdiv>
+            div>
+            <button class="btn-copy" onclick="copyContactValue('Saisathomevongvilay@gmail.com')">Copybutton>
+          div>
+        div>
+      section>
+    div>
 
     <section class="product-page" id="productPageView" style="display: none;" aria-live="polite">
       <div class="product-page-bar">
-        <button type="button" class="btn-back" id="backToCatalogBtn" onclick="navigateToCatalog(false)"></button>
-        <div class="breadcrumb" id="productBreadcrumb"></div>
-      </div>
+        <button type="button" class="btn-back" id="backToCatalogBtn" onclick="navigateToCatalog(false)">button>
+        <div class="breadcrumb" id="productBreadcrumb">div>
+      div>
 
-      <div id="productPageContent"></div>
+      <div id="productPageContent">div>
 
       <div id="relatedProductsWrap" style="display: none;">
-        <h2 class="related-section-title" id="relatedProductsTitle"></h2>
-        <div class="grid" id="relatedProductsGrid" style="margin-bottom: 0;"></div>
-      </div>
-    </section>
-  </main>
+        <h2 class="related-section-title" id="relatedProductsTitle">h2>
+        <div class="grid" id="relatedProductsGrid" style="margin-bottom: 0;">div>
+      div>
+    section>
+  main>
 
   <footer>
     <div class="container footer-inner">
-      <div><strong>VONGVILAY STORE</strong> — Von Dl (@Von7878) • WhatsApp: +8562096944959 • Saisathomevongvilay@gmail.com</div>
-      <div id="footerNote"></div>
-    </div>
-  </footer>
+      <div><strong>VONGVILAY STOREstrong> — Von Dl (@Von7878) • WhatsApp: +8562096944959 • Saisathomevongvilay@gmail.comdiv>
+      <div id="footerNote">div>
+    div>
+  footer>
 
-  <!-- Cart Drawer -->
+  -- Cart Drawer -->
   <div class="drawer-backdrop" id="cartBackdrop" onclick="handleBackdropClick(event, 'cartBackdrop', closeCart)">
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
       <div class="drawer-head">
-        <h2 id="cartDrawerTitle"></h2>
-        <button class="btn-close" onclick="closeCart()" aria-label="Close cart">✕</button>
-      </div>
-      <div class="drawer-body" id="cartItemsContainer"></div>
+        <h2 id="cartDrawerTitle">h2>
+        <button class="btn-close" onclick="closeCart()" aria-label="Close cart">✕button>
+      div>
+      <div class="drawer-body" id="cartItemsContainer">div>
       <div class="drawer-foot">
         <div class="promo-row">
           <input type="text" id="promoInput" placeholder="SAVE10" />
-          <button type="button" onclick="applyPromoCode()" id="applyPromoBtn"></button>
-        </div>
-        <div class="promo-status-note" id="promoRuleNote"></div>
+          <button type="button" onclick="applyPromoCode()" id="applyPromoBtn">button>
+        div>
+        <div class="promo-status-note" id="promoRuleNote">div>
         <div class="summary-line">
-          <span id="subtotalLabel"></span>
-          <strong id="subtotalVal"></strong>
-        </div>
+          <span id="subtotalLabel">span>
+          <strong id="subtotalVal">strong>
+        div>
         <div class="summary-line">
-          <span id="discountLabel"></span>
-          <strong id="discountVal" style="color: var(--success);"></strong>
-        </div>
+          <span id="discountLabel">span>
+          <strong id="discountVal" style="color: var(--success);">strong>
+        div>
         <div class="summary-line">
-          <span id="shippingLabel"></span>
-          <strong id="shippingVal"></strong>
-        </div>
+          <span id="shippingLabel">span>
+          <strong id="shippingVal">strong>
+        div>
         <div class="summary-total">
-          <span id="totalLabel"></span>
-          <span id="totalVal"></span>
-        </div>
-        <button class="btn-add" style="width: 100%; padding: 12px;" onclick="openCheckoutModal()" id="checkoutBtn"></button>
-      </div>
-    </aside>
-  </div>
+          <span id="totalLabel">span>
+          <span id="totalVal">span>
+        div>
+        <button class="btn-add" style="width: 100%; padding: 12px;" onclick="openCheckoutModal()" id="checkoutBtn">button>
+      div>
+    aside>
+  div>
 
-  <!-- Add/Edit Product Modal -->
-  <div class="modal-backdrop" id="addProductModalBackdrop" onclick="handleBackdropClick(event, 'addProductModalBackdrop', closeAddProductModal)">
-    <div class="modal" role="dialog" aria-modal="true">
-      <div class="modal-head">
-        <h3 id="addProdModalTitle"></h3>
-        <button class="btn-close" onclick="closeAddProductModal()">✕</button>
-      </div>
-      <form id="addProductForm" onsubmit="submitNewProduct(event)">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="prodName" id="lblProdName"></label>
-            <input type="text" id="prodName" required />
-          </div>
-          <div class="form-group">
-            <label for="prodPrice" id="lblProdPrice"></label>
-            <input type="number" id="prodPrice" min="0" step="1" required />
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="prodCategory" id="lblProdCategory"></label>
-            <select id="prodCategory">
-              <option value="electronics" id="optCatElec"></option>
-              <option value="accessories" id="optCatAcc"></option>
-              <option value="home" id="optCatHome"></option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="prodBadge" id="lblProdBadge"></label>
-            <input type="text" id="prodBadge" placeholder="NEW / HOT / SALE" />
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="prodRating" id="lblProdRating"></label>
-            <select id="prodRating">
-              <option value="5">★★★★★ (5.0)</option>
-              <option value="4.9">★★★★☆ (4.9)</option>
-              <option value="4.8">★★★★☆ (4.8)</option>
-              <option value="4.5">★★★★☆ (4.5)</option>
-              <option value="4">★★★★☆ (4.0)</option>
-              <option value="3">★★★☆☆ (3.0)</option>
-              <option value="2">★★☆☆☆ (2.0)</option>
-              <option value="1">★☆☆☆☆ (1.0)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="prodImg" id="lblProdImg"></label>
-            <input type="url" id="prodImg" placeholder="https://..." />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="prodDesc" id="lblProdDesc"></label>
-          <textarea id="prodDesc" rows="2" required></textarea>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="submit" class="btn-accent" style="flex:1;justify-content:center;padding:12px;" id="saveProdBtn"></button>
-          <button type="button" class="btn-ghost" id="clearCustomProdBtn" style="display:none;" onclick="clearCustomProducts()"></button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Admin Add/Edit Payment Channel Modal -->
-  <div class="modal-backdrop" id="payChannelModalBackdrop" onclick="handleBackdropClick(event, 'payChannelModalBackdrop', closePayChannelModal)">
-    <div class="modal" role="dialog" aria-modal="true">
-      <div class="modal-head">
-        <h3 id="payChannelModalTitle"></h3>
-        <button class="btn-close" onclick="closePayChannelModal()">✕</button>
-      </div>
-      <form id="payChannelForm" onsubmit="submitPayChannel(event)">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="payChannelType" id="lblPayChannelType"></label>
-            <select id="payChannelType">
-              <option value="qr" id="optPayTypeQr"></option>
-              <option value="wallet" id="optPayTypeWallet"></option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="payChannelName" id="lblPayChannelName"></label>
-            <input type="text" id="payChannelName" required placeholder="BCEL One QR / Mastercard & Credit Card..." />
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="payChannelAccount" id="lblPayChannelAccount"></label>
-            <input type="text" id="payChannelAccount" required placeholder="2001212663151 / +8562096944959" />
-          </div>
-          <div class="form-group">
-            <label for="payChannelHolder" id="lblPayChannelHolder"></label>
-            <input type="text" id="payChannelHolder" required placeholder="SAISATHONE VONGVILAY" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="payChannelQrUrl" id="lblPayChannelQrUrl"></label>
-          <input type="text" id="payChannelQrUrl" placeholder="https://... ຫຼື ອັບໂຫຼດຮູບ QR ດ້ານລຸ່ມ" />
-        </div>
-        <div class="form-group">
-          <label for="payChannelQrFile" id="lblPayChannelQrFile"></label>
-          <input type="file" id="payChannelQrFile" accept="image/*" onchange="handleQrFileUpload(event)" />
-        </div>
-        <div class="form-group">
-          <label for="payChannelNote" id="lblPayChannelNote"></label>
-          <textarea id="payChannelNote" rows="2" placeholder="ໝາຍເຫດເພີ່ມເຕີມໃຫ້ລູກຄ້າ..."></textarea>
-        </div>
-        <button type="submit" class="btn-accent" style="width:100%;justify-content:center;padding:12px;" id="savePayChannelBtn"></button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Checkout Modal -->
+  -- Checkout Modal -->
   <div class="modal-backdrop" id="checkoutModalBackdrop" onclick="handleBackdropClick(event, 'checkoutModalBackdrop', closeCheckoutModal)">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <h3 id="checkoutTitle"></h3>
-        <button class="btn-close" onclick="closeCheckoutModal()">✕</button>
-      </div>
+        <h3 id="checkoutTitle">h3>
+        <button class="btn-close" onclick="closeCheckoutModal()">✕button>
+      div>
       <form id="checkoutForm" onsubmit="submitOrder(event)">
         <div class="form-grid">
           <div class="form-group">
-            <label for="custName" id="lblName"></label>
+            <label for="custName" id="lblName">label>
             <input type="text" id="custName" required />
-          </div>
+          div>
           <div class="form-group">
-            <label for="custPhone" id="lblPhone"></label>
+            <label for="custPhone" id="lblPhone">label>
             <input type="tel" id="custPhone" required />
-          </div>
-        </div>
+          div>
+        div>
 
         <div class="form-group">
-          <label for="custGoogleEmail" id="lblGoogleEmail"></label>
+          <label for="custGoogleEmail" id="lblGoogleEmail">label>
           <input type="email" id="custGoogleEmail" placeholder="name@gmail.com" />
-        </div>
+        div>
 
         <div class="form-group">
-          <label for="custCourier" id="lblCourier"></label>
+          <label for="custCourier" id="lblCourier">label>
           <select id="custCourier" onchange="onCourierChange()">
-            <option value="HAL Logistics">HAL Logistics (ຮາລ ຂົນສົ່ງ)</option>
-            <option value="Anousith Express">Anousith Express (ອະນຸສິດ ເອັກເພຣສ)</option>
-            <option value="Mixay Express">Mixay Express (ໄຊຊະນະ / ມີໄຊ ຂົນສົ່ງ)</option>
-            <option value="Giao Hang Nhanh (GHN)">Giao Hang Nhanh — GHN</option>
-            <option value="Viettel Post">Viettel Post</option>
-            <option value="J&T Express">J&T Express</option>
-          </select>
-        </div>
+            <option value="HAL Logistics">HAL Logistics (ຮາລ ຂົນສົ່ງ)option>
+            <option value="Anousith Express">Anousith Express (ອະນຸສິດ ເອັກເພຣສ)option>
+            <option value="Mixay Express">Mixay Express (ໄຊຊະນະ / ມີໄຊ ຂົນສົ່ງ)option>
+            <option value="Giao Hang Nhanh (GHN)">Giao Hang Nhanh — GHNoption>
+            <option value="Viettel Post">Viettel Postoption>
+            <option value="J&T Express">J&T Expressoption>
+          select>
+        div>
 
         <div class="form-group">
-          <label for="custAddress" id="lblAddress"></label>
-          <textarea id="custAddress" rows="2" required></textarea>
-        </div>
+          <label for="custAddress" id="lblAddress">label>
+          <textarea id="custAddress" rows="2" required>textarea>
+        div>
 
         <div class="form-group">
-          <label for="custPayment" id="lblPayment"></label>
+          <label for="custPayment" id="lblPayment">label>
           <select id="custPayment" onchange="renderCheckoutPaymentDetails()">
-            <option value="COD" id="payCod"></option>
-            <option value="BANK" id="payBank"></option>
-            <option value="WALLET" id="payWallet"></option>
-          </select>
-        </div>
+            <option value="COD" id="payCod">option>
+            <option value="BANK" id="payBank">option>
+            <option value="WALLET" id="payWallet">option>
+          select>
+        div>
 
-        <div class="payment-instruction-box" id="checkoutPaymentBox" style="display:none;"></div>
+        <div class="payment-instruction-box" id="checkoutPaymentBox" style="display:none;">div>
 
         <div class="summary-line">
-          <span id="checkoutCourierLabel"></span>
-          <strong id="checkoutCourierVal"></strong>
-        </div>
+          <span id="checkoutCourierLabel">span>
+          <strong id="checkoutCourierVal">strong>
+        div>
         <div class="summary-total">
-          <span id="checkoutTotalLabel"></span>
-          <span id="checkoutTotalVal"></span>
-        </div>
-        <button type="submit" class="btn-accent" style="width: 100%; justify-content: center; padding: 12px;" id="confirmOrderBtn"></button>
-      </form>
-    </div>
-  </div>
+          <span id="checkoutTotalLabel">span>
+          <span id="checkoutTotalVal">span>
+        div>
+        <button type="submit" class="btn-accent" style="width: 100%; justify-content: center; padding: 12px;" id="confirmOrderBtn">button>
+      form>
+    div>
+  div>
 
-  <!-- Orders History Modal -->
+  -- Orders History Modal -->
   <div class="modal-backdrop" id="ordersModalBackdrop" onclick="handleBackdropClick(event, 'ordersModalBackdrop', closeOrdersModal)">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <h3 id="ordersModalTitle"></h3>
-        <button class="btn-close" onclick="closeOrdersModal()">✕</button>
-      </div>
-      <div id="ordersListContainer"></div>
-    </div>
-  </div>
+        <h3 id="ordersModalTitle">h3>
+        <button class="btn-close" onclick="closeOrdersModal()">✕button>
+      div>
+      <div id="ordersListContainer">div>
+    div>
+  div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">div>
 
-  <script src="app.js" defer></script>
-</body>
-</html>
+  <script src="app.js" defer>script>
+body>
+html>
