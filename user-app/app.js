@@ -26,6 +26,7 @@ const FALLBACK_LAK_RATES = {
 
 let selectedCheckoutChannelId = null;
 let activeProductId = null;
+const selectedVariantByProduct = {};
 
 const DEFAULT_PAYMENT_CHANNELS = [
   {
@@ -83,6 +84,7 @@ const UI = {
     specStatusLabel: 'ສະຖານະ',
     specStatusVal: 'ພ້ອມສັ່ງຊື້ / ສົ່ງທົ່ວປະເທດ',
     specRatingLabel: 'ຄະແນນລູກຄ້າ',
+    variantLabelTitle: 'ຕົວເລືອກສິນຄ້າ:',
     productNotFound: 'ບໍ່ພົບໜ້າສິນຄ້ານີ້ ຫຼື ສິນຄ້າອາດຖືກລົບອອກແລ້ວ.',
     emptyProducts: 'ບໍ່ພົບສິນຄ້າທີ່ກົງກັບການຄົ້ນຫາ.',
     cartTitle: 'ກະຕ່າສິນຄ້າຂອງທ່ານ',
@@ -161,6 +163,7 @@ const UI = {
     specStatusLabel: 'สถานะ',
     specStatusVal: 'พร้อมสั่งซื้อ / จัดส่งทั่วประเทศ',
     specRatingLabel: 'คะแนนรีวิว',
+    variantLabelTitle: 'ตัวเลือกสินค้า:',
     productNotFound: 'ไม่พบหน้าสินค้านี้ หรือสินค้าอาจถูกลบออกแล้ว.',
     emptyProducts: 'ไม่พบสินค้าที่ตรงกับการค้นหา.',
     cartTitle: 'ตะกร้าสินค้าของคุณ',
@@ -239,6 +242,7 @@ const UI = {
     specStatusLabel: 'Trạng thái',
     specStatusVal: 'Sẵn sàng đặt hàng / Giao toàn quốc',
     specRatingLabel: 'Đánh giá',
+    variantLabelTitle: 'Phân loại sản phẩm:',
     productNotFound: 'Không tìm thấy trang sản phẩm hoặc sản phẩm đã bị xóa.',
     emptyProducts: 'Không tìm thấy sản phẩm phù hợp.',
     cartTitle: 'Giỏ hàng của bạn',
@@ -317,6 +321,7 @@ const UI = {
     specStatusLabel: 'Availability',
     specStatusVal: 'In Stock / Nationwide Delivery',
     specRatingLabel: 'Rating',
+    variantLabelTitle: 'Options:',
     productNotFound: 'This product page was not found or may have been removed.',
     emptyProducts: 'No matching products found.',
     cartTitle: 'Your Shopping Cart',
@@ -382,6 +387,35 @@ const fxState = {
   ratesToLak: { ...FALLBACK_LAK_RATES },
   loaded: false
 };
+
+function getProductVariants(prod) {
+  return Array.isArray(prod?.variants) ? prod.variants.filter((v) => v && v.label) : [];
+}
+
+function getSelectedVariant(prod) {
+  const variants = getProductVariants(prod);
+  if (!variants.length) return null;
+  const idx = Number(selectedVariantByProduct[prod.id] || 0);
+  return variants[idx] || variants[0];
+}
+
+function getEffectiveProductPrice(prod) {
+  const v = getSelectedVariant(prod);
+  if (v && Number(v.price) > 0) return Number(v.price);
+  return Number(prod.price || 0);
+}
+
+function getEffectiveProductImg(prod) {
+  const v = getSelectedVariant(prod);
+  if (v && v.img) return v.img;
+  return prod.img || prod.image || '';
+}
+
+function selectProductVariant(productId, idx) {
+  selectedVariantByProduct[productId] = Number(idx || 0);
+  if (activeProductId === productId) renderProductPage(productId);
+  renderProducts();
+}
 
 function formatPrice(amount) {
   return `${Number(amount || 0).toLocaleString('en-US')} ₭`;
@@ -606,6 +640,44 @@ function syncRouteView() {
   }
 }
 
+function renderVariantPickerHtml(prod) {
+  const variants = getProductVariants(prod);
+  if (!variants.length) return '';
+  const activeIdx = Number(selectedVariantByProduct[prod.id] || 0);
+  const safeIdx = activeIdx >= 0 && activeIdx < variants.length ? activeIdx : 0;
+  const activeVar = variants[safeIdx];
+  const fallbackImg = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
+  const idEsc = escapeJsAttr(prod.id);
+
+  return `
+    <div class="variant-picker">
+      <div class="variant-picker-head">
+        <span>${escapeHtml(t().variantLabelTitle)}</span>
+        <strong>${escapeHtml(activeVar.label)}</strong>
+      </div>
+      <div class="variant-picker-list">
+        ${variants
+          .map((v, idx) => {
+            const rawImg = v.img || prod.img || '';
+            const thumb = rawImg ? normalizeMediaUrl(rawImg, fallbackImg) : '';
+            const isSelected = idx === safeIdx;
+            return `
+              <button
+                type="button"
+                class="variant-option-chip ${isSelected ? 'active' : ''}"
+                onclick="selectProductVariant('${idEsc}', ${idx})"
+              >
+                ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(v.label)}" />` : ''}
+                <span>${escapeHtml(v.label)}</span>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
 function renderProductPage(id) {
   const dict = t();
   const catalog = getAllProducts();
@@ -633,10 +705,12 @@ function renderProductPage(id) {
   const txt = getProductText(p);
   const catLabel = dict.cats[p.category] || p.category;
   const fallbackImg = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
-  const imgUrl = normalizeMediaUrl(p.img, fallbackImg);
-  const rawEsc = escapeJsAttr(p.img || '');
+  const rawImg = getEffectiveProductImg(p);
+  const imgUrl = normalizeMediaUrl(rawImg, fallbackImg);
+  const rawEsc = escapeJsAttr(rawImg || '');
   const idEsc = escapeJsAttr(p.id);
-  const equiv = formatEquivalentPrices(p.price);
+  const effectivePrice = getEffectiveProductPrice(p);
+  const equiv = formatEquivalentPrices(effectivePrice);
 
   breadcrumb.textContent = `${dict.cats.all} / ${catLabel} / ${txt.name}`;
 
@@ -651,11 +725,12 @@ function renderProductPage(id) {
         <h1 class="detail-title">${escapeHtml(txt.name)}</h1>
         <div class="detail-meta-row">
           <div>
-            <span class="detail-price">${escapeHtml(formatPrice(p.price))}</span>
+            <span class="detail-price">${escapeHtml(formatPrice(effectivePrice))}</span>
             ${equiv ? `<div class="fx-equiv">${escapeHtml(equiv)}</div>` : ''}
           </div>
           <span class="rating" style="font-size:14px;">★ ${Number(p.rating || 5).toFixed(1)}</span>
         </div>
+        ${renderVariantPickerHtml(p)}
         <p class="detail-desc">${escapeHtml(txt.desc)}</p>
         <div class="detail-specs">
           <div class="detail-spec-item">
@@ -689,10 +764,12 @@ function renderProductPage(id) {
     relatedGrid.innerHTML = related
       .map((rel) => {
         const rTxt = getProductText(rel);
-        const rImg = normalizeMediaUrl(rel.img, fallbackImg);
-        const rRawEsc = escapeJsAttr(rel.img || '');
+        const rRawImg = getEffectiveProductImg(rel);
+        const rImg = normalizeMediaUrl(rRawImg, fallbackImg);
+        const rRawEsc = escapeJsAttr(rRawImg || '');
         const rIdEsc = escapeJsAttr(rel.id);
-        const rEquiv = formatEquivalentPrices(rel.price);
+        const rPrice = getEffectiveProductPrice(rel);
+        const rEquiv = formatEquivalentPrices(rPrice);
         return `
           <article class="card">
             <div class="card-media" onclick="navigateToProductPage('${rIdEsc}')">
@@ -705,7 +782,7 @@ function renderProductPage(id) {
               <p class="card-desc">${escapeHtml(rTxt.desc)}</p>
               <div class="card-meta">
                 <div>
-                  <span class="price">${escapeHtml(formatPrice(rel.price))}</span>
+                  <span class="price">${escapeHtml(formatPrice(rPrice))}</span>
                   ${rEquiv ? `<div class="fx-equiv">${escapeHtml(rEquiv)}</div>` : ''}
                 </div>
                 <span class="rating">★ ${Number(rel.rating || 5).toFixed(1)}</span>
@@ -886,7 +963,7 @@ function onCourierChange() {
 
 function buildWhatsAppOrderUrl(order) {
   const lines = (order.items || []).map(
-    (item) => `• ${item.qty}x ${item.name} — ${formatPrice(item.price * item.qty)}`
+    (item) => `• ${item.qty}x ${item.name}${item.variantLabel ? ` [${item.variantLabel}]` : ''} — ${formatPrice(item.price * item.qty)}`
   );
 
   const text = [
@@ -1021,8 +1098,8 @@ function renderProducts() {
     return matchCat && matchSearch;
   });
 
-  if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
-  else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+  if (sort === 'price-asc') list.sort((a, b) => getEffectiveProductPrice(a) - getEffectiveProductPrice(b));
+  else if (sort === 'price-desc') list.sort((a, b) => getEffectiveProductPrice(b) - getEffectiveProductPrice(a));
   else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
 
   const grid = document.getElementById('productGrid');
@@ -1036,10 +1113,15 @@ function renderProducts() {
   grid.innerHTML = list
     .map((p) => {
       const txt = getProductText(p);
-      const imgUrl = normalizeMediaUrl(p.img, fallbackImg);
-      const rawEsc = escapeJsAttr(p.img || '');
+      const rawImg = getEffectiveProductImg(p);
+      const imgUrl = normalizeMediaUrl(rawImg, fallbackImg);
+      const rawEsc = escapeJsAttr(rawImg || '');
       const idEsc = escapeJsAttr(p.id);
-      const equiv = formatEquivalentPrices(p.price);
+      const effectivePrice = getEffectiveProductPrice(p);
+      const equiv = formatEquivalentPrices(effectivePrice);
+      const variants = getProductVariants(p);
+      const activeIdx = Number(selectedVariantByProduct[p.id] || 0);
+
       return `
         <article class="card">
           <div class="card-media" onclick="navigateToProductPage('${idEsc}')">
@@ -1050,9 +1132,19 @@ function renderProducts() {
             <div class="card-cat">${escapeHtml(dict.cats[p.category] || p.category)}</div>
             <h3 class="card-title" onclick="navigateToProductPage('${idEsc}')">${escapeHtml(txt.name)}</h3>
             <p class="card-desc">${escapeHtml(txt.desc)}</p>
+            ${
+              variants.length
+                ? `<div class="card-variant-pills">${variants
+                    .map(
+                      (v, idx) =>
+                        `<button type="button" class="mini-variant-btn ${idx === activeIdx ? 'active' : ''}" onclick="selectProductVariant('${idEsc}', ${idx})">${escapeHtml(v.label)}</button>`
+                    )
+                    .join('')}</div>`
+                : ''
+            }
             <div class="card-meta">
               <div>
-                <span class="price">${escapeHtml(formatPrice(p.price))}</span>
+                <span class="price">${escapeHtml(formatPrice(effectivePrice))}</span>
                 ${equiv ? `<div class="fx-equiv">${escapeHtml(equiv)}</div>` : ''}
               </div>
               <span class="rating">★ ${Number(p.rating || 5).toFixed(1)}</span>
@@ -1098,18 +1190,40 @@ async function fetchPaymentChannelsFromGoogleSheet() {
   }
 }
 
+function getCartKey(prod, variantIdx) {
+  const variants = getProductVariants(prod);
+  if (!variants.length) return prod.id;
+  return `${prod.id}::v${variantIdx}`;
+}
+
 function addToCart(id) {
-  const existing = state.cart.find((item) => item.id === id);
-  if (existing) existing.qty += 1;
-  else state.cart.push({ id, qty: 1 });
+  const catalog = getAllProducts();
+  const prod = catalog.find((p) => p.id === id);
+  const variants = prod ? getProductVariants(prod) : [];
+  const variantIdx = variants.length ? Number(selectedVariantByProduct[id] || 0) : -1;
+  const chosenVariant = variantIdx >= 0 ? variants[variantIdx] : null;
+  const cartKey = prod ? getCartKey(prod, variantIdx) : id;
+
+  const existing = state.cart.find((item) => (item.cartKey || item.id) === cartKey);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    state.cart.push({
+      cartKey,
+      id,
+      variantIdx,
+      variantLabel: chosenVariant ? chosenVariant.label : ''
+    });
+    state.cart[state.cart.length - 1].qty = 1;
+  }
   saveState();
   renderCart();
   updateBadges();
   showToast(t().toastAdded);
 }
 
-function changeQty(id, delta) {
-  const idx = state.cart.findIndex((item) => item.id === id);
+function changeQty(cartKeyOrId, delta) {
+  const idx = state.cart.findIndex((item) => (item.cartKey || item.id) === cartKeyOrId || item.id === cartKeyOrId);
   if (idx === -1) return;
   state.cart[idx].qty += delta;
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
@@ -1118,11 +1232,31 @@ function changeQty(id, delta) {
   updateBadges();
 }
 
+function getCartItemUnitPrice(prod, cartItem) {
+  if (!prod) return 0;
+  const variants = getProductVariants(prod);
+  if (variants.length && typeof cartItem.variantIdx === 'number' && cartItem.variantIdx >= 0) {
+    const v = variants[cartItem.variantIdx];
+    if (v && Number(v.price) > 0) return Number(v.price);
+  }
+  return Number(prod.price || 0);
+}
+
+function getCartItemImg(prod, cartItem) {
+  const variants = getProductVariants(prod || {});
+  if (variants.length && typeof cartItem.variantIdx === 'number' && cartItem.variantIdx >= 0) {
+    const v = variants[cartItem.variantIdx];
+    if (v && v.img) return v.img;
+  }
+  return prod?.img || prod?.image || '';
+}
+
 function computeTotals() {
   const catalog = getAllProducts();
   const subtotal = state.cart.reduce((sum, item) => {
     const prod = catalog.find((p) => p.id === item.id);
-    return sum + (prod ? prod.price * item.qty : 0);
+    const unitPrice = getCartItemUnitPrice(prod, item);
+    return sum + unitPrice * item.qty;
   }, 0);
   const discount = state.promoCode === PROMO_CODE ? Math.round(subtotal * PROMO_DISCOUNT_RATE) : 0;
   const shipping = 0;
@@ -1144,24 +1278,26 @@ function renderCart() {
         const p = catalog.find((prod) => prod.id === item.id);
         if (!p) return '';
         const txt = getProductText(p);
-        const imgUrl = normalizeMediaUrl(p.img, fallbackImg);
-        const idEsc = escapeJsAttr(p.id);
-        const lineLak = p.price * item.qty;
+        const imgUrl = normalizeMediaUrl(getCartItemImg(p, item), fallbackImg);
+        const keyVal = item.cartKey || item.id;
+        const keyEsc = escapeJsAttr(keyVal);
+        const unitPrice = getCartItemUnitPrice(p, item);
+        const lineLak = unitPrice * item.qty;
         const lineEquiv = formatEquivalentPrices(lineLak);
         return `
           <div class="cart-item">
             <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(txt.name)}" />
             <div>
-              <div class="cart-item-title">${escapeHtml(txt.name)}</div>
+              <div class="cart-item-title">${escapeHtml(txt.name)}${item.variantLabel ? ` <span style="font-size:12px;color:var(--accent);">(${escapeHtml(item.variantLabel)})</span>` : ''}</div>
               <div class="cart-item-price">${escapeHtml(formatPrice(lineLak))}</div>
               ${lineEquiv ? `<div class="fx-equiv">${escapeHtml(lineEquiv)}</div>` : ''}
               <div class="qty-box" style="margin-top:6px;">
-                <button type="button" onclick="changeQty('${idEsc}', -1)">−</button>
+                <button type="button" onclick="changeQty('${keyEsc}', -1)">−</button>
                 <span>${item.qty}</span>
-                <button type="button" onclick="changeQty('${idEsc}', 1)">+</button>
+                <button type="button" onclick="changeQty('${keyEsc}', 1)">+</button>
               </div>
             </div>
-            <button class="btn-close" onclick="changeQty('${idEsc}', -${item.qty})" aria-label="Remove item">🗑</button>
+            <button class="btn-close" onclick="changeQty('${keyEsc}', -${item.qty})" aria-label="Remove item">🗑</button>
           </div>
         `;
       })
@@ -1305,11 +1441,13 @@ async function submitOrder(e) {
     const items = state.cart.map((item) => {
       const p = catalog.find((prod) => prod.id === item.id);
       const txt = p ? getProductText(p) : { name: item.id };
+      const unitPrice = getCartItemUnitPrice(p, item);
       return {
         id: item.id,
         name: txt.name,
+        variantLabel: item.variantLabel || '',
         qty: item.qty,
-        price: p ? p.price : 0
+        price: unitPrice
       };
     });
 
@@ -1411,7 +1549,7 @@ function openOrdersModal() {
               ${escapeHtml(dict.lblCourier)}: <strong>${escapeHtml(ord.customer.courier || '-')}</strong> • ${escapeHtml(ord.customer.paymentMethod)}${ord.customer.paymentChannel ? ' (' + escapeHtml(ord.customer.paymentChannel) + ')' : ''}
             </div>
             <div style="font-size:13px;margin-bottom:8px;">
-              ${ord.items.map((i) => `<div>• ${Number(i.qty)}x ${escapeHtml(i.name)} — ${escapeHtml(formatPrice(i.price * i.qty))}</div>`).join('')}
+              ${ord.items.map((i) => `<div>• ${Number(i.qty)}x ${escapeHtml(i.name)}${i.variantLabel ? ` [${escapeHtml(i.variantLabel)}]` : ''} — ${escapeHtml(formatPrice(i.price * i.qty))}</div>`).join('')}
             </div>
             <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
               <span>${escapeHtml(dict.total)}</span>
@@ -1453,6 +1591,7 @@ Object.assign(window, {
   handleSmartImageError,
   navigateToProductPage,
   navigateToCatalog,
+  selectProductVariant,
   buyProductNow,
   copyContactValue,
   selectCheckoutChannel,
@@ -1493,3 +1632,76 @@ window.addEventListener('hashchange', syncRouteView);
 applyTranslations();
 syncRouteView();
 syncAllFromGoogleSheet(false);
+```[cite: 3, 4, 5, 6, 7]
+
+---
+
+### 3. CSS ທີ່ຕ້ອງເພີ່ມໃນ `<style>` ຂອງ `index.html` (ທຽບເທົ່າ `index (47).html`)
+
+```css
+.variant-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.variant-picker-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.variant-picker-head span {
+  color: var(--muted);
+  font-weight: 600;
+}
+.variant-picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.variant-option-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.15s ease;
+}
+.variant-option-chip img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.variant-option-chip.active {
+  border-color: #ec4899;
+  background: #fdf2f8;
+  color: #be185d;
+}
+.card-variant-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+.mini-variant-btn {
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.mini-variant-btn.active {
+  border-color: #ec4899;
+  background: #fdf2f8;
+  color: #be185d;
+}
