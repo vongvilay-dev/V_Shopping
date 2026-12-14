@@ -973,8 +973,9 @@ function renderProducts() {
 
 async function fetchProductsFromGoogleSheet(notify = false) {
   try {
-    const products = await StoreAPI.getProducts();
-    if (Array.isArray(products)) {
+    const res = await StoreAPI.getProducts();
+    const products = Array.isArray(res) ? res : (res && Array.isArray(res.products) ? res.products : null);
+    if (products) {
       state.remoteProducts = products;
       renderProducts();
       renderCart();
@@ -985,6 +986,21 @@ async function fetchProductsFromGoogleSheet(notify = false) {
     console.warn('Could not fetch products from Google Sheets:', err);
   }
 }
+
+async function fetchPaymentChannelsFromGoogleSheet() {
+  try {
+    const res = await StoreAPI.getPaymentChannels();
+    const channels = Array.isArray(res) ? res : (res && Array.isArray(res.channels) ? res.channels : null);
+    if (channels && channels.length) {
+      state.paymentChannels = channels;
+      saveState();
+      renderCheckoutPaymentDetails();
+    }
+  } catch (err) {
+    console.warn('Could not fetch payment channels from Google Sheets:', err);
+  }
+}
+
 
 function addToCart(id) {
   const existing = state.cart.find((item) => item.id === id);
@@ -1264,16 +1280,12 @@ async function cancelCustomerOrder(orderId) {
   showToast(`${dict.toastOrderCancelled} (${orderId})`);
 
   try {
-    await StoreAPI.cancelOrder({
-      orderId: target.id,
-      customer: target.customer,
-      total: target.total,
-      cancelledAt: new Date().toISOString()
-    });
+    await StoreAPI.cancelOrder(target.id, target.customer, target.total);
   } catch (err) {
     console.warn('Could not notify order cancellation:', err);
   }
 }
+
 
 function openOrdersModal() {
   const dict = t();
