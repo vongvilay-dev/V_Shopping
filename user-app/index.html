@@ -434,6 +434,74 @@
       font-size: 13px; color: var(--muted); display: -webkit-box;
       -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
+
+    .variant-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 4px 0 8px;
+    }
+    .variant-picker-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .variant-picker-head span {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .variant-picker-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .variant-option-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s ease;
+    }
+    .variant-option-chip img {
+      width: 30px;
+      height: 30px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--surface-2);
+    }
+    .variant-option-chip.active {
+      border-color: #ec4899;
+      background: #fdf2f8;
+      color: #be185d;
+    }
+    .card-variant-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .mini-variant-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .mini-variant-btn.active {
+      border-color: #ec4899;
+      background: #fdf2f8;
+      color: #be185d;
+    }
+
     .card-meta { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; gap: 8px; }
     .price { font-size: 16.5px; font-weight: 800; color: var(--text); }
     .rating { font-size: 12.5px; font-weight: 600; color: var(--warning); white-space: nowrap; }
@@ -712,14 +780,13 @@
       .drawer { max-width: 100%; }
     }
     .fx-equiv {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--muted);
-  line-height: 1.35;
-  margin-top: 2px;
-  word-break: break-word;
-}
-
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.35;
+      margin-top: 2px;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>
@@ -994,7 +1061,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
- <script type="module" src="app.js"></script>
-
+  <script type="module" src="app.js"></script>
 </body>
-</html> 
+</html>
+```[cite: 7, 8]
+
+ເວລາບັນທຶກລົງໂຟເດີໂປຣເຈັກ ໃຫ້ຕັ້ງຊື່ໄຟລ໌ເປັນ `index.html` ເພື່ອໃຫ້ເຮັດວຽກຮ່ວມກັບ `app.js` ໄດ້ທັນທີ. ຖ້າຕ້ອງການປັບສີປຸ່ມຕົວເລືອກ (`#ec4899` / `#fdf2f8`) ໃຫ້ເຂົ້າກັບສີຫຼັກຂອງເວັບ (`--accent` / `--accent-soft`) ຫຼື ຕ້ອງການກວດສອບໄຟລ໌ອື່ນເພີ່ມເຕີມ ແຈ້ງໄດ້ເລີຍ.
