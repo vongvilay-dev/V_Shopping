@@ -1,144 +1,271 @@
-const ADMIN_PIN = '99922246';
-const CUSTOM_PRODUCTS_KEY = 'vs_custom_products';
-const PAYMENT_CHANNELS_KEY = 'vs_payment_channels_v2';
-const ADMIN_SESSION_KEY = 'vs_admin_verified';
+import { APP_CONFIG } from '../shared/config.js';
+import { StoreAPI } from '../shared/store-api.js';
+import { escapeHtml, normalizeMediaUrl } from '../shared/media-utils.js';
 
-let products = JSON.parse(localStorage.getItem(CUSTOM_PRODUCTS_KEY) || '[]');
-let channels = JSON.parse(localStorage.getItem(PAYMENT_CHANNELS_KEY) || '[]');
+const { STORAGE_KEYS } = APP_CONFIG;
 
-function isVerified() {
-  return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+const adminState = {
+  token: sessionStorage.getItem(STORAGE_KEYS.ADMIN_TOKEN) || '',
+  products: [],
+  channels: [],
+  orders: []
+};
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-function syncView() {
-  const ok = isVerified();
-  document.getElementById('loginBox').style.display = ok ? 'none' : 'block';
-  document.getElementById('adminWorkspace').style.display = ok ? 'block' : 'none';
-  document.getElementById('logoutBtn').style.display = ok ? 'inline-block' : 'none';
-  if (ok) {
-    renderAdminProducts();
-    renderAdminChannels();
+function formatPrice(amount) {
+  return `${Number(amount || 0).toLocaleString('en-US')} ₭`;
+}
+
+function setAuthenticatedUI(isAuthed) {
+  document.getElementById('loginSection').style.display = isAuthed ? 'none' : 'block';
+  document.getElementById('dashboardSection').style.display = isAuthed ? 'block' : 'none';
+  document.getElementById('logoutBtn').style.display = isAuthed ? 'inline-flex' : 'none';
+}
+
+async function loadAllAdminData() {
+  try {
+    const [prodRes, chRes] = await Promise.all([
+      StoreAPI.getProducts(),
+      StoreAPI.getPaymentChannels()
+    ]);
+
+    if (prodRes?.status === 'ok' && Array.isArray(prodRes.products)) {
+      adminState.products = prodRes.products;
+    }
+    if (chRes?.status === 'ok' && Array.isArray(chRes.channels)) {
+      adminState.channels = chRes.channels;
+    }
+
+    if (adminState.token) {
+      const ordRes = await StoreAPI.adminGetOrders(adminState.token);
+      if (ordRes?.status === 'ok' && Array.isArray(ordRes.orders)) {
+        adminState.orders = ordRes.orders;
+      }
+    }
+
+    renderProducts();
+    renderChannels();
+    renderOrders();
+  } catch (err) {
+    console.error('Admin sync error:', err);
+    showToast('ໂຫຼດຂໍ້ມູນບໍ່ສຳເລັດ');
   }
 }
 
-function loginAdmin() {
-  const pin = document.getElementById('pinInput').value.trim();
-  if (pin !== ADMIN_PIN) {
-    alert('ລະຫັດ PIN ບໍ່ຖືກຕ້ອງ');
+function renderProducts() {
+  const wrap = document.getElementById('adminProductsList');
+  if (!adminState.products.length) {
+    wrap.innerHTML = `<p style="color:var(--muted);">ຍັງບໍ່ມີສິນຄ້າໃນລະບົບ.</p>`;
     return;
   }
-  sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-  document.getElementById('pinInput').value = '';
-  syncView();
-}
 
-function logoutAdmin() {
-  sessionStorage.removeItem(ADMIN_SESSION_KEY);
-  syncView();
-}
-
-function saveProduct(e) {
-  e.preventDefault();
-  if (!isVerified()) return;
-
-  const editId = document.getElementById('editId').value;
-  const name = document.getElementById('pName').value.trim();
-  const price = Number(document.getElementById('pPrice').value || 0);
-  const category = document.getElementById('pCat').value;
-  const badge = (document.getElementById('pBadge').value || 'NEW').trim();
-  const img = (document.getElementById('pImg').value || '').trim();
-  const desc = document.getElementById('pDesc').value.trim();
-
-  if (editId) {
-    products = products.map((p) =>
-      p.id === editId
-        ? { ...p, price, category, badge, img, i18n: { lo: { name, desc }, th: { name, desc }, vi: { name, desc }, en: { name, desc } } }
-        : p
-    );
-  } else {
-    products.unshift({
-      id: `custom-${Date.now()}`,
-      category,
-      price,
-      rating: 5,
-      badge,
-      img,
-      i18n: { lo: { name, desc }, th: { name, desc }, vi: { name, desc }, en: { name, desc } }
-    });
-  }
-
-  localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(products));
-  resetProductForm();
-  renderAdminProducts();
-  alert('ບັນທຶກສິນຄ້າສຳເລັດແລ້ວ');
-}
-
-function editProduct(id) {
-  const target = products.find((p) => p.id === id);
-  if (!target) return;
-  const txt = target.i18n.lo || target.i18n.en;
-  document.getElementById('editId').value = target.id;
-  document.getElementById('pName').value = txt.name;
-  document.getElementById('pPrice').value = target.price;
-  document.getElementById('pCat').value = target.category;
-  document.getElementById('pBadge').value = target.badge || '';
-  document.getElementById('pImg').value = target.img || '';
-  document.getElementById('pDesc').value = txt.desc;
-}
-
-function deleteProduct(id) {
-  if (!isVerified()) return;
-  products = products.filter((p) => p.id !== id);
-  localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(products));
-  renderAdminProducts();
-}
-
-function resetProductForm() {
-  document.getElementById('productForm').reset();
-  document.getElementById('editId').value = '';
-}
-
-function renderAdminProducts() {
-  const el = document.getElementById('adminProductList');
-  if (!products.length) {
-    el.innerHTML = '<p style="color:#64748b;">ຍັງບໍ່ມີສິນຄ້າທີ່ໂພດເອງ</p>';
-    return;
-  }
-  el.innerHTML = products
+  wrap.innerHTML = adminState.products
     .map((p) => {
-      const txt = p.i18n.lo || p.i18n.en;
+      const name = p.i18n?.lo?.name || p.i18n?.en?.name || p.name || p.id;
+      const desc = p.i18n?.lo?.desc || p.i18n?.en?.desc || p.desc || '';
+      const img = normalizeMediaUrl(p.img, '');
       return `
-        <div class="card">
-          <strong>${txt.name}</strong>
-          <div>ລາຄາ: ${Number(p.price).toLocaleString('en-US')} ₭</div>
-          <small style="color:#64748b;">${p.category} • ${p.badge || '-'}</small>
-          <div style="margin-top:10px;display:flex;gap:8px;">
-            <button class="btn" onclick="editProduct('${p.id}')">ແກ້ໄຂ</button>
-            <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">ລົບ</button>
+        <div class="item-card">
+          ${img ? `<img class="item-thumb" src="${escapeHtml(img)}" alt="${escapeHtml(name)}" />` : ''}
+          <div style="font-size:11px;font-weight:700;color:var(--accent);">${escapeHtml(p.category || '')} • ${escapeHtml(p.id)}</div>
+          <div style="font-weight:800;font-size:15px;">${escapeHtml(name)}</div>
+          <div style="font-size:14px;font-weight:700;">${escapeHtml(formatPrice(p.price))}</div>
+          <div style="font-size:12.5px;color:var(--muted);">${escapeHtml(desc)}</div>
+          <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;">
+            <button type="button" class="btn btn-light" data-edit-id="${escapeHtml(p.id)}">ແກ້ໄຂ</button>
+            <button type="button" class="btn btn-danger" data-del-id="${escapeHtml(p.id)}">ລົບ</button>
           </div>
         </div>
       `;
     })
     .join('');
+
+  wrap.querySelectorAll('[data-edit-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prod = adminState.products.find((item) => item.id === btn.dataset.editId);
+      if (!prod) return;
+      document.getElementById('prodId').value = prod.id;
+      document.getElementById('prodName').value = prod.i18n?.lo?.name || prod.i18n?.en?.name || prod.name || '';
+      document.getElementById('prodCategory').value = prod.category || 'electronics';
+      document.getElementById('prodPrice').value = prod.price || 0;
+      document.getElementById('prodBadge').value = prod.badge || '';
+      document.getElementById('prodImg').value = prod.img || '';
+      document.getElementById('prodDesc').value = prod.i18n?.lo?.desc || prod.i18n?.en?.desc || prod.desc || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  wrap.querySelectorAll('[data-del-id]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.delId;
+      if (!confirm(`ຕ້ອງການລົບສິນຄ້າ ${id} ແທ້ບໍ່?`)) return;
+      const res = await StoreAPI.adminDeleteProduct(id, adminState.token);
+      if (res?.status === 'ok') {
+        showToast('ລົບສິນຄ້າແລ້ວ');
+        await loadAllAdminData();
+      } else {
+        showToast(res?.message || 'ລົບບໍ່ສຳເລັດ');
+      }
+    });
+  });
 }
 
-function renderAdminChannels() {
-  const el = document.getElementById('adminChannelList');
-  if (!channels.length) {
-    el.innerHTML = '<p style="color:#64748b;">ຍັງບໍ່ມີຊ່ອງທາງຊຳລະທີ່ບັນທຶກໄວ້</p>';
+function renderChannels() {
+  const wrap = document.getElementById('adminChannelsList');
+  if (!adminState.channels.length) {
+    wrap.innerHTML = `<p style="color:var(--muted);">ຍັງບໍ່ມີຊ່ອງທາງຊຳລະ.</p>`;
     return;
   }
-  el.innerHTML = channels
+
+  wrap.innerHTML = adminState.channels
     .map(
-      (c) => `
-      <div class="card">
-        <strong>${c.name}</strong>
-        <div>${c.account}</div>
-        <small style="color:#64748b;">${c.holder || ''}</small>
-      </div>
-    `
+      (ch, idx) => `
+        <div class="item-card">
+          <div style="font-size:11px;font-weight:800;color:var(--accent);">${escapeHtml(String(ch.type || '').toUpperCase())}</div>
+          <div style="font-weight:800;">${escapeHtml(ch.name)}</div>
+          <div style="font-size:13px;">${escapeHtml(ch.account)}</div>
+          <div style="font-size:12px;color:var(--muted);">${escapeHtml(ch.holder || '')}</div>
+          <button type="button" class="btn btn-danger" data-remove-ch="${idx}">ລົບຊ່ອງທາງ</button>
+        </div>
+      `
+    )
+    .join('');
+
+  wrap.querySelectorAll('[data-remove-ch]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.removeCh);
+      adminState.channels.splice(idx, 1);
+      renderChannels();
+    });
+  });
+}
+
+function renderOrders() {
+  const wrap = document.getElementById('adminOrdersList');
+  if (!adminState.orders.length) {
+    wrap.innerHTML = `<p style="color:var(--muted);">ຍັງບໍ່ມີຂໍ້ມູນຄຳສັ່ງຊື້ (ຫຼື ກວດສອບ endpoint admin_orders ໃນ GAS).</p>`;
+    return;
+  }
+
+  wrap.innerHTML = adminState.orders
+    .map(
+      (ord) => `
+        <div class="order-row">
+          <div class="order-top">
+            <strong>${escapeHtml(ord.id)}</strong>
+            <span>${escapeHtml(ord.status || 'NEW')}</span>
+          </div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">
+            ${escapeHtml(ord.createdAt || '')} • ${escapeHtml(ord.customer?.name || '')} (${escapeHtml(ord.customer?.phone || '')})
+          </div>
+          <div style="font-weight:800;">ຍອດລວມ: ${escapeHtml(formatPrice(ord.total))}</div>
+        </div>
+      `
     )
     .join('');
 }
 
-syncView();
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const token = document.getElementById('adminTokenInput').value.trim();
+  if (!token) return;
+  adminState.token = token;
+  sessionStorage.setItem(STORAGE_KEYS.ADMIN_TOKEN, token);
+  setAuthenticatedUI(true);
+  await loadAllAdminData();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  adminState.token = '';
+  sessionStorage.removeItem(STORAGE_KEYS.ADMIN_TOKEN);
+  setAuthenticatedUI(false);
+});
+
+document.getElementById('refreshBtn').addEventListener('click', () => loadAllAdminData());
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const target = btn.dataset.tab;
+    ['products', 'channels', 'orders'].forEach((tab) => {
+      document.getElementById(`tab-${tab}`).style.display = tab === target ? 'block' : 'none';
+    });
+  });
+});
+
+document.getElementById('productForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const existingId = document.getElementById('prodId').value.trim();
+  const name = document.getElementById('prodName').value.trim();
+  const desc = document.getElementById('prodDesc').value.trim();
+  const product = {
+    id: existingId || `PRD-${Date.now().toString().slice(-6)}`,
+    category: document.getElementById('prodCategory').value,
+    price: Number(document.getElementById('prodPrice').value || 0),
+    rating: 5,
+    badge: document.getElementById('prodBadge').value.trim(),
+    img: document.getElementById('prodImg').value.trim(),
+    i18n: {
+      lo: { name, desc },
+      th: { name, desc },
+      vi: { name, desc },
+      en: { name, desc }
+    }
+  };
+
+  const res = await StoreAPI.adminSaveProduct(product, adminState.token);
+  if (res?.status === 'ok') {
+    showToast('ບັນທຶກສິນຄ້າສຳເລັດ');
+    e.target.reset();
+    document.getElementById('prodId').value = '';
+    await loadAllAdminData();
+  } else {
+    showToast(res?.message || 'ບັນທຶກບໍ່ສຳເລັດ');
+  }
+});
+
+document.getElementById('resetProductFormBtn').addEventListener('click', () => {
+  document.getElementById('productForm').reset();
+  document.getElementById('prodId').value = '';
+});
+
+document.getElementById('channelForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  adminState.channels.push({
+    id: `pay-${Date.now().toString().slice(-6)}`,
+    type: document.getElementById('chType').value,
+    name: document.getElementById('chName').value.trim(),
+    account: document.getElementById('chAccount').value.trim(),
+    holder: document.getElementById('chHolder').value.trim(),
+    qrUrl: document.getElementById('chQrUrl').value.trim(),
+    note: document.getElementById('chNote').value.trim()
+  });
+  renderChannels();
+  e.target.reset();
+  showToast('ເພີ່ມຊ່ອງທາງຊຳລະໃນລາຍການແລ້ວ (ກົດບັນທຶກທັງໝົດເພື່ອສົ່ງຂຶ້ນລະບົບ)');
+});
+
+document.getElementById('saveAllChannelsBtn').addEventListener('click', async () => {
+  const res = await StoreAPI.adminSaveChannels(adminState.channels, adminState.token);
+  if (res?.status === 'ok') {
+    showToast('ບັນທຶກຊ່ອງທາງຊຳລະສຳເລັດ');
+    await loadAllAdminData();
+  } else {
+    showToast(res?.message || 'ບັນທຶກບໍ່ສຳເລັດ');
+  }
+});
+
+if (adminState.token) {
+  setAuthenticatedUI(true);
+  loadAllAdminData();
+} else {
+  setAuthenticatedUI(false);
+}
