@@ -386,14 +386,13 @@ function escapeHtml(value) {
 
 function escapeJsAttr(value) {
   return String(value ?? '')
-    .replace(/\/g, '\\')
-    .replace(/'/g, "\'")
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
     .replace(/"/g, '&quot;')
-    .replace(/
-/g, '\n')
-    .replace(/
-/g, '');
+    .replace(/\n/g, '\\n')
+    .replace(/\r/g, '');
 }
+
 
 function getOrCreateDeviceId() {
   let id = localStorage.getItem(DEVICE_ID_KEY);
@@ -889,8 +888,8 @@ function buildWhatsAppOrderUrl(order) {
     `ສ່ວນຫຼຸດ: -${formatPrice(order.discount)}`,
     `ຄ່າຈັດສົ່ງ: ${formatPrice(order.shipping || 0)}`,
     `*ຍອດຊຳລະທັງໝົດ: ${formatPrice(order.total)}*`
-  ].join('
-');
+   ].join('\n');
+
 
   return `https://wa.me/${STORE_WHATSAPP_DIGITS}?text=${encodeURIComponent(text)}`;
 }
