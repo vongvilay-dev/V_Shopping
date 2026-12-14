@@ -1,25 +1,17 @@
-const GAS_ORDER_WEBHOOK_URL =
-  'https://script.google.com/macros/s/AKfycbyM-7EnVvsVj6tBpo4Kcc__bZ7kLlVfEKKov7lW4gzWl6fXcFxzoqwpFZ3OT47cjSrQ/exec';
+import { APP_CONFIG } from '../shared/config.js';
+import { StoreAPI } from '../shared/store-api.js';
+import {
+  escapeHtml,
+  escapeJsAttr,
+  normalizeMediaUrl,
+  handleSmartImageError
+} from '../shared/media-utils.js';
 
-const STORE_WHATSAPP_DIGITS = '8562096944959';
+const { STORAGE_KEYS, PROMO, STORE_WHATSAPP_DIGITS, STORE_CONTACT } = APP_CONFIG;
 
-const STORE_CONTACT = {
-  ownerName: 'Von Dl',
-  handle: '@Von7878',
-  phone: '+84 94 3782971',
-  whatsapp: '+8562096944959',
-  email: 'Saisathomevongvilay@gmail.com'
-};
-
-const CUSTOM_PRODUCTS_KEY = 'vs_custom_products';
-const PAYMENT_CHANNELS_KEY = 'vs_payment_channels_v2';
-const PROMO_CLAIMS_KEY = 'vs_promo_claims_v1';
-const DEVICE_ID_KEY = 'vs_device_uuid_v1';
-
-// ປ່ຽນຄ່ານີ້ເມື່ອມີໂປໂມຊັ່ນໃໝ່ ເພື່ອໃຫ້ລູກຄ້າກັບມາໃຊ້ສິດ 10% ໄດ້ອີກຄັ້ງ
-let ACTIVE_PROMO_CAMPAIGN_ID = 'SAVE10_2026_12';
-const PROMO_CODE = 'SAVE10';
-const PROMO_DISCOUNT_RATE = 0.10;
+let ACTIVE_PROMO_CAMPAIGN_ID = PROMO.DEFAULT_CAMPAIGN_ID;
+const PROMO_CODE = PROMO.CODE;
+const PROMO_DISCOUNT_RATE = PROMO.DISCOUNT_RATE;
 
 let selectedCheckoutChannelId = null;
 let activeProductId = null;
@@ -362,7 +354,7 @@ const UI = {
   }
 };
 
-const storedChannels = JSON.parse(localStorage.getItem(PAYMENT_CHANNELS_KEY) || 'null');
+const storedChannels = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYMENT_CHANNELS) || 'null');
 
 const state = {
   lang: localStorage.getItem('vs_lang') || 'lo',
@@ -370,31 +362,13 @@ const state = {
   promoCode: localStorage.getItem('vs_promo') || '',
   cart: JSON.parse(localStorage.getItem('vs_cart') || '[]'),
   orders: JSON.parse(localStorage.getItem('vs_orders') || '[]'),
-  customProducts: JSON.parse(localStorage.getItem(CUSTOM_PRODUCTS_KEY) || '[]'),
+  customProducts: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_PRODUCTS) || '[]'),
   remoteProducts: [],
   paymentChannels: Array.isArray(storedChannels) && storedChannels.length ? storedChannels : [...DEFAULT_PAYMENT_CHANNELS]
 };
 
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function escapeJsAttr(value) {
-  return String(value ?? '')
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/"/g, '&quot;')
-    .replace(/\n/g, '\\n')
-    .replace(/\r/g, '');
-}
-
 function getOrCreateDeviceId() {
-  let id = localStorage.getItem(DEVICE_ID_KEY);
+  let id = localStorage.getItem(STORAGE_KEYS.DEVICE_ID);
   if (!id) {
     const sig = [
       screen && screen.width ? `${screen.width}x${screen.height}` : '',
@@ -402,9 +376,11 @@ function getOrCreateDeviceId() {
       navigator.platform || ''
     ].join('|');
     id =
-      (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`) +
+      (typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`) +
       (sig ? `-${btoa(unescape(encodeURIComponent(sig))).slice(0, 10)}` : '');
-    localStorage.setItem(DEVICE_ID_KEY, id);
+    localStorage.setItem(STORAGE_KEYS.DEVICE_ID, id);
   }
   return id;
 }
@@ -440,7 +416,7 @@ async function getClientIpSafe() {
 
 function getLocalPromoClaims() {
   try {
-    return JSON.parse(localStorage.getItem(PROMO_CLAIMS_KEY) || '[]');
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROMO_CLAIMS) || '[]');
   } catch (_) {
     return [];
   }
@@ -449,7 +425,7 @@ function getLocalPromoClaims() {
 function recordLocalPromoClaim(entry) {
   const list = getLocalPromoClaims();
   list.push(entry);
-  localStorage.setItem(PROMO_CLAIMS_KEY, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.PROMO_CLAIMS, JSON.stringify(list));
 }
 
 function hasClaimedPromoInCurrentBatch({ name, phone, googleEmail, deviceId, ip }) {
@@ -471,64 +447,17 @@ function hasClaimedPromoInCurrentBatch({ name, phone, googleEmail, deviceId, ip 
 }
 
 async function checkPromoClaimOnServer({ name, phone, googleEmail, deviceId, ip }) {
-  if (!GAS_ORDER_WEBHOOK_URL) return { eligible: true };
   try {
-    const res = await fetch(GAS_ORDER_WEBHOOK_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'check_promo',
-        campaignId: ACTIVE_PROMO_CAMPAIGN_ID,
-        name,
-        phone,
-        googleEmail,
-        deviceId,
-        ip
-      })
+    return await StoreAPI.checkPromo({
+      campaignId: ACTIVE_PROMO_CAMPAIGN_ID,
+      name,
+      phone,
+      googleEmail,
+      deviceId,
+      ip
     });
-    const text = await res.text();
-    const data = JSON.parse(text);
-    if (data && typeof data.eligible === 'boolean') {
-      return data;
-    }
-    return { eligible: true };
   } catch (_) {
     return { eligible: true };
-  }
-}
-
-function extractDriveFileId(url) {
-  const str = String(url || '').trim();
-  if (!str || str.startsWith('data:image/')) return '';
-  const fileMatch = str.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (fileMatch && fileMatch[1]) return fileMatch[1];
-  const idParamMatch = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (idParamMatch && idParamMatch[1]) return idParamMatch[1];
-  const lh3Match = str.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-  if (lh3Match && lh3Match[1]) return lh3Match[1];
-  return '';
-}
-
-function normalizeMediaUrl(url, fallbackUrl = '') {
-  const str = String(url || '').trim();
-  if (!str) return fallbackUrl;
-  const fileId = extractDriveFileId(str);
-  if (fileId) {
-    return `https://lh3.googleusercontent.com/d/${fileId}`;
-  }
-  return str;
-}
-
-function handleSmartImageError(imgEl, originalUrl, fallbackUrl = '') {
-  const fileId = extractDriveFileId(originalUrl);
-  if (fileId && !imgEl.dataset.ucTried) {
-    imgEl.dataset.ucTried = '1';
-    imgEl.src = `https://drive.google.com/uc?export=view&id=${fileId}`;
-    return;
-  }
-  if (fallbackUrl && !imgEl.dataset.fallbackTried) {
-    imgEl.dataset.fallbackTried = '1';
-    imgEl.src = fallbackUrl;
   }
 }
 
@@ -707,8 +636,8 @@ function saveState() {
   localStorage.setItem('vs_promo', state.promoCode);
   localStorage.setItem('vs_cart', JSON.stringify(state.cart));
   localStorage.setItem('vs_orders', JSON.stringify(state.orders));
-  localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(state.customProducts));
-  localStorage.setItem(PAYMENT_CHANNELS_KEY, JSON.stringify(state.paymentChannels));
+  localStorage.setItem(STORAGE_KEYS.CUSTOM_PRODUCTS, JSON.stringify(state.customProducts));
+  localStorage.setItem(STORAGE_KEYS.PAYMENT_CHANNELS, JSON.stringify(state.paymentChannels));
 }
 
 function showToast(msg) {
@@ -728,12 +657,10 @@ function copyContactValue(val) {
 }
 
 async function fetchPaymentChannelsFromGoogleSheet() {
-  if (!GAS_ORDER_WEBHOOK_URL) return;
   try {
-    const res = await fetch(`${GAS_ORDER_WEBHOOK_URL}?action=payment_channels&_=${Date.now()}`);
-    const data = await res.json();
-    if (data && data.status === 'ok' && Array.isArray(data.channels) && data.channels.length) {
-      state.paymentChannels = data.channels;
+    const channels = await StoreAPI.getPaymentChannels();
+    if (Array.isArray(channels) && channels.length) {
+      state.paymentChannels = channels;
       saveState();
       renderCheckoutPaymentDetails();
     }
@@ -743,19 +670,17 @@ async function fetchPaymentChannelsFromGoogleSheet() {
 }
 
 async function fetchPromoInfoFromGoogleSheet() {
-  if (!GAS_ORDER_WEBHOOK_URL) return;
   try {
-    const res = await fetch(`${GAS_ORDER_WEBHOOK_URL}?action=promo_info&_=${Date.now()}`);
-    const data = await res.json();
-    if (data && data.status === 'ok' && data.campaignId) {
-      ACTIVE_PROMO_CAMPAIGN_ID = String(data.campaignId).trim();
+    const info = await StoreAPI.getPromoInfo();
+    if (info && info.campaignId) {
+      ACTIVE_PROMO_CAMPAIGN_ID = String(info.campaignId).trim();
     }
   } catch (_) {}
 }
 
 async function syncAllFromGoogleSheet(notify = false) {
-  state.customProducts = JSON.parse(localStorage.getItem(CUSTOM_PRODUCTS_KEY) || '[]');
-  const storedCh = JSON.parse(localStorage.getItem(PAYMENT_CHANNELS_KEY) || 'null');
+  state.customProducts = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_PRODUCTS) || '[]');
+  const storedCh = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYMENT_CHANNELS) || 'null');
   if (Array.isArray(storedCh) && storedCh.length) {
     state.paymentChannels = storedCh;
   }
@@ -1046,12 +971,10 @@ function renderProducts() {
 }
 
 async function fetchProductsFromGoogleSheet(notify = false) {
-  if (!GAS_ORDER_WEBHOOK_URL) return;
   try {
-    const res = await fetch(`${GAS_ORDER_WEBHOOK_URL}?action=products&_=${Date.now()}`);
-    const data = await res.json();
-    if (data && data.status === 'ok' && Array.isArray(data.products)) {
-      state.remoteProducts = data.products;
+    const products = await StoreAPI.getProducts();
+    if (Array.isArray(products)) {
+      state.remoteProducts = products;
       renderProducts();
       renderCart();
       if (activeProductId) renderProductPage(activeProductId);
@@ -1201,23 +1124,6 @@ function closeCheckoutModal() {
   document.getElementById('checkoutModalBackdrop').classList.remove('open');
 }
 
-async function dispatchOrderToWebhook(order) {
-  if (!GAS_ORDER_WEBHOOK_URL) return;
-  try {
-    await fetch(GAS_ORDER_WEBHOOK_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...order,
-        storeContact: STORE_CONTACT
-      })
-    });
-  } catch (err) {
-    console.error('Order webhook error:', err);
-  }
-}
-
 async function submitOrder(e) {
   e.preventDefault();
   if (!state.cart.length) {
@@ -1329,7 +1235,12 @@ async function submitOrder(e) {
     closeCheckoutModal();
     document.getElementById('checkoutForm').reset();
 
-    await dispatchOrderToWebhook(order);
+    try {
+      await StoreAPI.createOrder(order, STORE_CONTACT);
+    } catch (err) {
+      console.error('Order webhook error:', err);
+    }
+
     showToast(t().toastOrderOk);
     openOrdersModal();
   } finally {
@@ -1351,23 +1262,15 @@ async function cancelCustomerOrder(orderId) {
   openOrdersModal();
   showToast(`${dict.toastOrderCancelled} (${orderId})`);
 
-  if (GAS_ORDER_WEBHOOK_URL) {
-    try {
-      await fetch(GAS_ORDER_WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'cancel_order',
-          orderId: target.id,
-          customer: target.customer,
-          total: target.total,
-          cancelledAt: new Date().toISOString()
-        })
-      });
-    } catch (err) {
-      console.warn('Could not notify order cancellation:', err);
-    }
+  try {
+    await StoreAPI.cancelOrder({
+      orderId: target.id,
+      customer: target.customer,
+      total: target.total,
+      cancelledAt: new Date().toISOString()
+    });
+  } catch (err) {
+    console.warn('Could not notify order cancellation:', err);
   }
 }
 
@@ -1426,6 +1329,34 @@ function updateBadges() {
 function handleBackdropClick(e, id, closeFn) {
   if (e.target.id === id) closeFn();
 }
+
+// ຜູກຟັງຊັນເຂົ້າກັບ window ເພື່ອໃຫ້ inline handlers (onclick / onchange) ໃນ HTML ເອີ້ນໃຊ້ໄດ້
+Object.assign(window, {
+  handleSmartImageError,
+  navigateToProductPage,
+  navigateToCatalog,
+  buyProductNow,
+  copyContactValue,
+  selectCheckoutChannel,
+  onCourierChange,
+  selectCategory,
+  resetFilters,
+  fetchProductsFromGoogleSheet,
+  syncAllFromGoogleSheet,
+  addToCart,
+  changeQty,
+  applyPromoCode,
+  applyPromoPreset,
+  openCart,
+  closeCart,
+  openCheckoutModal,
+  closeCheckoutModal,
+  submitOrder,
+  cancelCustomerOrder,
+  openOrdersModal,
+  closeOrdersModal,
+  handleBackdropClick
+});
 
 document.getElementById('langSelect').addEventListener('change', (e) => {
   state.lang = e.target.value;
