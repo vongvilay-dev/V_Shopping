@@ -3,70 +3,392 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VONGVILAY STORE — Admin Panel</title>
+  <title>VONGVILAY STORE — Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Lao:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Noto Sans Lao', sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 20px; }
-    .box { max-width: 1000px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px; }
-    .btn { padding: 9px 14px; border-radius: 9px; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; }
-    .btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .btn-danger { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
-    .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; margin-bottom: 10px; }
-    #adminWorkspace { display: none; }
+    :root {
+      --bg: #0f172a;
+      --page-bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans Lao', 'Noto Sans Thai', 'Inter', system-ui, sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(14px, 3vw, 24px);
+    }
+
+    header {
+      background: var(--bg);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-light { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-light:hover { background: var(--surface-2); }
+    .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .auth-card {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-card h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(16px, 3vw, 24px);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .panel-head h2 { font-size: 17px; font-weight: 800; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-group label { font-size: 12.5px; font-weight: 700; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      background: #fff;
+    }
+
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 9px;
+      background: #e2e8f0;
+    }
+
+    .order-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-2);
+      margin-bottom: 12px;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="box">
-    <div class="top">
-      <div>
-        <h2 style="margin:0;">VONGVILAY STORE — Admin Console</h2>
-        <small style="color:#64748b;">ແຍກລະບົບຈັດການສິນຄ້າ ແລະ ຊ່ອງທາງຊຳລະອອກຈາກໜ້າລູກຄ້າ</small>
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">
+        <span>VONGVILAY STORE</span>
+        <span class="brand-badge">ADMIN</span>
       </div>
-      <div>
-        <a href="index.html" class="btn" style="text-decoration:none;">← ກັບໄປໜ້າຮ້ານ (User)</a>
-        <button class="btn btn-danger" id="logoutBtn" onclick="logoutAdmin()" style="display:none;">ອອກຈາກລະບົບ</button>
+      <div class="nav-actions">
+        <button type="button" class="btn btn-light" id="refreshBtn">🔄 Sync</button>
+        <button type="button" class="btn btn-danger" id="logoutBtn" style="display:none;">ອອກຈາກລະບົບ</button>
       </div>
     </div>
+  </header>
 
-    <div id="loginBox">
-      <h3>ເຂົ້າສູ່ລະບົບຜູ້ດູແລ (Admin)</h3>
-      <input type="password" id="pinInput" placeholder="ປ້ອນລະຫັດ PIN" />
-      <button class="btn btn-primary" onclick="loginAdmin()">ເຂົ້າສູ່ລະບົບ</button>
-    </div>
-
-    <div id="adminWorkspace">
-      <h3>ໂພດ / ແກ້ໄຂສິນຄ້າ</h3>
-      <form id="productForm" onsubmit="saveProduct(event)">
-        <input type="hidden" id="editId" />
-        <div class="row">
-          <input type="text" id="pName" placeholder="ຊື່ສິນຄ້າ" required />
-          <input type="number" id="pPrice" placeholder="ລາຄາ (LAK)" min="0" required />
+  <main class="container">
+    <!-- ໜ້າເຂົ້າສູ່ລະບົບ Admin -->
+    <section class="auth-card" id="loginSection">
+      <h1>ເຂົ້າສູ່ລະບົບ Admin</h1>
+      <p>ປ້ອນ Admin Token / PIN ເພື່ອຈັດການສິນຄ້າ, ຊ່ອງທາງຊຳລະ ແລະ ຄຳສັ່ງຊື້ຜ່ານລະບົບກາງ.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="adminTokenInput">Admin Token / PIN</label>
+          <input type="password" id="adminTokenInput" placeholder="ປ້ອນ Token ຫຼື PIN..." required />
         </div>
-        <div class="row">
-          <select id="pCat">
-            <option value="electronics">ເອເລັກໂທຣນິກ</option>
-            <option value="accessories">ອຸປະກອນເສີມ</option>
-            <option value="home">ເຄື່ອງໃຊ້ໃນເຮືອນ</option>
-          </select>
-          <input type="text" id="pBadge" placeholder="ປ້າຍ (ເຊັ່ນ NEW, HOT)" />
-        </div>
-        <input type="text" id="pImg" placeholder="ລິ້ງຮູບພາບ" />
-        <textarea id="pDesc" rows="2" placeholder="ລາຍລະອຽດສິນຄ້າ" required></textarea>
-        <button type="submit" class="btn btn-primary">ບັນທຶກສິນຄ້າ</button>
-        <button type="button" class="btn" onclick="resetProductForm()">ລ້າງຟອມ</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;">ເຂົ້າສູ່ລະບົບ</button>
       </form>
+    </section>
 
-      <h3 style="margin-top:24px;">ລາຍການສິນຄ້າທີ່ໂພດເອງ</h3>
-      <div class="grid" id="adminProductList"></div>
+    <!-- ໜ້າຄວບຄຸມຫຼັກ -->
+    <section id="dashboardSection" style="display:none;">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="products">📦 ຈັດການສິນຄ້າ</button>
+        <button type="button" class="tab-btn" data-tab="channels">💳 ຊ່ອງທາງຊຳລະ</button>
+        <button type="button" class="tab-btn" data-tab="orders">🧾 ຄຳສັ່ງຊື້</button>
+      </div>
 
-      <h3 style="margin-top:24px;">ຊ່ອງທາງຊຳລະ (QR / ບັດ & ກະເປົາ)</h3>
-      <div class="grid" id="adminChannelList"></div>
-    </div>
-  </div>
+      <!-- Tab 1: ສິນຄ້າ -->
+      <div class="panel" id="tab-products">
+        <div class="panel-head">
+          <h2>ເພີ່ມ / ແກ້ໄຂສິນຄ້າ</h2>
+        </div>
+        <form id="productForm">
+          <input type="hidden" id="prodId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="prodName">ຊື່ສິນຄ້າ</label>
+              <input type="text" id="prodName" required />
+            </div>
+            <div class="form-group">
+              <label for="prodCategory">ໝວດໝູ່</label>
+              <select id="prodCategory">
+                <option value="electronics">electronics</option>
+                <option value="accessories">accessories</option>
+                <option value="home">home</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="prodPrice">ລາຄາ (LAK)</label>
+              <input type="number" id="prodPrice" min="0" required />
+            </div>
+            <div class="form-group">
+              <label for="prodBadge">ປ້າຍ (Badge)</label>
+              <input type="text" id="prodBadge" placeholder="NEW / HOT" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="prodImg">ລິ້ງຮູບພາບ (ຮອງຮັບ Google Drive URL)</label>
+            <input type="text" id="prodImg" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label for="prodDesc">ລາຍລະອຽດສິນຄ້າ</label>
+            <textarea id="prodDesc" rows="2"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">ບັນທຶກສິນຄ້າ</button>
+            <button type="button" class="btn btn-light" id="resetProductFormBtn">ລ້າງຟອມ</button>
+          </div>
+        </form>
 
-  <script src="admin.js" defer></script>
+        <hr style="margin:22px 0;border:none;border-top:1px solid var(--border);" />
+        <div class="list-grid" id="adminProductsList"></div>
+      </div>
+
+      <!-- Tab 2: ຊ່ອງທາງຊຳລະ -->
+      <div class="panel" id="tab-channels" style="display:none;">
+        <div class="panel-head">
+          <h2>ຈັດການຊ່ອງທາງຊຳລະ (QR / Wallet / Card)</h2>
+        </div>
+        <form id="channelForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="chType">ປະເພດ</label>
+              <select id="chType">
+                <option value="qr">qr</option>
+                <option value="wallet">wallet</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="chName">ຊື່ຊ່ອງທາງ</label>
+              <input type="text" id="chName" required />
+            </div>
+            <div class="form-group">
+              <label for="chAccount">ເລກບັນຊີ / ເບີ / ລາຍລະອຽດ</label>
+              <input type="text" id="chAccount" required />
+            </div>
+            <div class="form-group">
+              <label for="chHolder">ຊື່ເຈົ້າຂອງບັນຊີ</label>
+              <input type="text" id="chHolder" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="chQrUrl">ລິ້ງຮູບ QR (ຖ້າມີ)</label>
+            <input type="text" id="chQrUrl" />
+          </div>
+          <div class="form-group">
+            <label for="chNote">ຄຳແນະນຳເພີ່ມເຕີມ</label>
+            <input type="text" id="chNote" />
+          </div>
+          <button type="submit" class="btn btn-primary">+ ເພີ່ມຊ່ອງທາງຊຳລະ</button>
+        </form>
+
+        <hr style="margin:22px 0;border:none;border-top:1px solid var(--border);" />
+        <div class="list-grid" id="adminChannelsList"></div>
+        <div style="margin-top:16px;">
+          <button type="button" class="btn btn-dark" id="saveAllChannelsBtn">💾 ບັນທຶກຊ່ອງທາງຊຳລະທັງໝົດ</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: ຄຳສັ່ງຊື້ -->
+      <div class="panel" id="tab-orders" style="display:none;">
+        <div class="panel-head">
+          <h2>ລາຍການຄຳສັ່ງຊື້</h2>
+        </div>
+        <div id="adminOrdersList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./admin.js"></script>
 </body>
 </html>
