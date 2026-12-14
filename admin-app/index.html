@@ -230,6 +230,63 @@
       margin-bottom: 8px;
     }
 
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 70;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .fx-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-2);
+    }
+
+    .fx-calc-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .fx-calc-row {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 8px;
+    }
+
+    .fx-calc-row input, .fx-calc-row select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #fff;
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -257,6 +314,7 @@
         <span class="brand-badge">ADMIN</span>
       </div>
       <div class="nav-actions">
+        <button type="button" class="btn btn-primary" id="fxBtn">💱 ເລດເງິນ</button>
         <button type="button" class="btn btn-light" id="refreshBtn">🔄 Sync</button>
         <button type="button" class="btn btn-danger" id="logoutBtn" style="display:none;">ອອກຈາກລະບົບ</button>
       </div>
@@ -386,6 +444,40 @@
       </div>
     </section>
   </main>
+
+  <!-- Modal ກວດອັດຕາແລກປ່ຽນ Real-time -->
+  <div class="modal-backdrop" id="fxModal">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:17px;font-weight:800;">ອັດຕາແລກປ່ຽນທຽບກີບ (Real-time)</h3>
+          <div id="fxMeta" style="font-size:12px;color:var(--muted);">ກຳລັງໂຫຼດຂໍ້ມູນ...</div>
+        </div>
+        <button type="button" class="btn btn-light" id="closeFxBtn">✕</button>
+      </div>
+
+      <div class="fx-grid" id="fxRatesGrid"></div>
+
+      <div class="fx-calc-box">
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">ຄິດໄລ່ແປງເງິນໄວ</div>
+        <div class="fx-calc-row">
+          <input type="number" id="fxAmountInput" min="0" step="any" value="100" placeholder="ຈຳນວນເງິນ..." />
+          <select id="fxCurrencySelect">
+            <option value="USD">USD ($)</option>
+            <option value="THB">THB (฿)</option>
+            <option value="CNY">CNY (¥)</option>
+            <option value="VND">VND (₫)</option>
+            <option value="LAK">LAK (₭)</option>
+          </select>
+        </div>
+        <div id="fxConvertedResult" style="margin-top:10px;font-size:14px;font-weight:800;color:var(--accent);"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-light" id="refreshFxBtn">🔄 ອັບເດດເລດໃໝ່</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
