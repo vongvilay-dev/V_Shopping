@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VONGVILAY STORE — Admin Console</title>
+  <title>VONGVILAY STORE — Admin Consoletitle>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Lao:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -189,6 +189,37 @@
       background: #fff;
     }
 
+    .fx-inline-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .fx-inline-row input {
+      flex: 1;
+      min-width: 130px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .fx-inline-row select {
+      width: auto;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      background: #fff;
+    }
+
+    .fx-inline-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
     .list-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -304,183 +335,194 @@
       z-index: 80;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  </style>
-</head>
+  style>
+head>
 <body>
   <header>
     <div class="container nav-inner">
       <div class="brand">
-        <span>VONGVILAY STORE</span>
-        <span class="brand-badge">ADMIN</span>
-      </div>
+        <span>VONGVILAY STOREspan>
+        <span class="brand-badge">ADMINspan>
+      div>
       <div class="nav-actions">
-        <button type="button" class="btn btn-primary" id="fxBtn">💱 ເລດເງິນ</button>
-        <button type="button" class="btn btn-light" id="refreshBtn">🔄 Sync</button>
-        <button type="button" class="btn btn-danger" id="logoutBtn" style="display:none;">ອອກຈາກລະບົບ</button>
-      </div>
-    </div>
-  </header>
+        <button type="button" class="btn btn-primary" id="fxBtn">💱 ເລດເງິນbutton>
+        <button type="button" class="btn btn-light" id="refreshBtn">🔄 Syncbutton>
+        <button type="button" class="btn btn-danger" id="logoutBtn" style="display:none;">ອອກຈາກລະບົບbutton>
+      div>
+    div>
+  header>
 
   <main class="container">
-    <!-- ໜ້າເຂົ້າສູ່ລະບົບ Admin -->
+    -- ໜ້າເຂົ້າສູ່ລະບົບ Admin -->
     <section class="auth-card" id="loginSection">
-      <h1>ເຂົ້າສູ່ລະບົບ Admin</h1>
-      <p>ປ້ອນ Admin Token / PIN ເພື່ອຈັດການສິນຄ້າ, ຊ່ອງທາງຊຳລະ ແລະ ຄຳສັ່ງຊື້ຜ່ານລະບົບກາງ.</p>
+      <h1>ເຂົ້າສູ່ລະບົບ Adminh1>
+      <p>ປ້ອນ Admin Token / PIN ເພື່ອຈັດການສິນຄ້າ, ຊ່ອງທາງຊຳລະ ແລະ ຄຳສັ່ງຊື້ຜ່ານລະບົບກາງ.p>
       <form id="loginForm">
         <div class="form-group">
-          <label for="adminTokenInput">Admin Token / PIN</label>
+          <label for="adminTokenInput">Admin Token / PINlabel>
           <input type="password" id="adminTokenInput" placeholder="ປ້ອນ Token ຫຼື PIN..." required />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">ເຂົ້າສູ່ລະບົບ</button>
-      </form>
-    </section>
+        div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">ເຂົ້າສູ່ລະບົບbutton>
+      form>
+    section>
 
-    <!-- ໜ້າຄວບຄຸມຫຼັກ -->
+    -- ໜ້າຄວບຄຸມຫຼັກ -->
     <section id="dashboardSection" style="display:none;">
       <div class="tabs">
-        <button type="button" class="tab-btn active" data-tab="products">📦 ຈັດການສິນຄ້າ</button>
-        <button type="button" class="tab-btn" data-tab="channels">💳 ຊ່ອງທາງຊຳລະ</button>
-        <button type="button" class="tab-btn" data-tab="orders">🧾 ຄຳສັ່ງຊື້</button>
-      </div>
+        <button type="button" class="tab-btn active" data-tab="products">📦 ຈັດການສິນຄ້າbutton>
+        <button type="button" class="tab-btn" data-tab="channels">💳 ຊ່ອງທາງຊຳລະbutton>
+        <button type="button" class="tab-btn" data-tab="orders">🧾 ຄຳສັ່ງຊື້button>
+      div>
 
-      <!-- Tab 1: ສິນຄ້າ -->
+      -- Tab 1: ສິນຄ້າ -->
       <div class="panel" id="tab-products">
         <div class="panel-head">
-          <h2>ເພີ່ມ / ແກ້ໄຂສິນຄ້າ</h2>
-        </div>
+          <h2>ເພີ່ມ / ແກ້ໄຂສິນຄ້າh2>
+        div>
         <form id="productForm">
           <input type="hidden" id="prodId" />
           <div class="form-grid">
             <div class="form-group">
-              <label for="prodName">ຊື່ສິນຄ້າ</label>
+              <label for="prodName">ຊື່ສິນຄ້າlabel>
               <input type="text" id="prodName" required />
-            </div>
+            div>
             <div class="form-group">
-              <label for="prodCategory">ໝວດໝູ່</label>
+              <label for="prodCategory">ໝວດໝູ່label>
               <select id="prodCategory">
-                <option value="electronics">electronics</option>
-                <option value="accessories">accessories</option>
-                <option value="home">home</option>
-              </select>
-            </div>
+                <option value="electronics">electronicsoption>
+                <option value="accessories">accessoriesoption>
+                <option value="home">homeoption>
+              select>
+            div>
             <div class="form-group">
-              <label for="prodPrice">ລາຄາ (LAK)</label>
+              <label for="prodPrice">ລາຄາ (LAK)label>
               <input type="number" id="prodPrice" min="0" required />
-            </div>
+              <div class="fx-inline-row">
+                <input type="number" id="prodFxInput" min="0" step="any" placeholder="ປ້ອນເງິນຕ່າງປະເທດ..." />
+                <select id="prodFxCurrency">
+                  <option value="USD">USD ($)option>
+                  <option value="THB">THB (฿)option>
+                  <option value="CNY">CNY (¥)option>
+                  <option value="VND">VND (₫)option>
+                select>
+                <button type="button" class="btn btn-light" id="prodFxApplyBtn" style="padding:7px 11px;font-size:12px;">ແປງເປັນ LAKbutton>
+              div>
+              <small class="fx-inline-hint" id="prodFxHint">ກົດ "ແປງເປັນ LAK" ເພື່ອດຶງເລດ Real-time ແລ້ວໃສ່ລາຄາກີບອັດຕະໂນມັດsmall>
+            div>
             <div class="form-group">
-              <label for="prodBadge">ປ້າຍ (Badge)</label>
+              <label for="prodBadge">ປ້າຍ (Badge)label>
               <input type="text" id="prodBadge" placeholder="NEW / HOT" />
-            </div>
-          </div>
+            div>
+          div>
           <div class="form-group">
-            <label for="prodImg">ລິ້ງຮູບພາບ (ຮອງຮັບ Google Drive URL)</label>
+            <label for="prodImg">ລິ້ງຮູບພາບ (ຮອງຮັບ Google Drive URL)label>
             <input type="text" id="prodImg" placeholder="https://..." />
-          </div>
+          div>
           <div class="form-group">
-            <label for="prodDesc">ລາຍລະອຽດສິນຄ້າ</label>
-            <textarea id="prodDesc" rows="2"></textarea>
-          </div>
+            <label for="prodDesc">ລາຍລະອຽດສິນຄ້າlabel>
+            <textarea id="prodDesc" rows="2">textarea>
+          div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="submit" class="btn btn-primary">ບັນທຶກສິນຄ້າ</button>
-            <button type="button" class="btn btn-light" id="resetProductFormBtn">ລ້າງຟອມ</button>
-          </div>
-        </form>
+            <button type="submit" class="btn btn-primary">ບັນທຶກສິນຄ້າbutton>
+            <button type="button" class="btn btn-light" id="resetProductFormBtn">ລ້າງຟອມbutton>
+          div>
+        form>
 
         <hr style="margin:22px 0;border:none;border-top:1px solid var(--border);" />
-        <div class="list-grid" id="adminProductsList"></div>
-      </div>
+        <div class="list-grid" id="adminProductsList">div>
+      div>
 
-      <!-- Tab 2: ຊ່ອງທາງຊຳລະ -->
+      -- Tab 2: ຊ່ອງທາງຊຳລະ -->
       <div class="panel" id="tab-channels" style="display:none;">
         <div class="panel-head">
-          <h2>ຈັດການຊ່ອງທາງຊຳລະ (QR / Wallet / Card)</h2>
-        </div>
+          <h2>ຈັດການຊ່ອງທາງຊຳລະ (QR / Wallet / Card)h2>
+        div>
         <form id="channelForm">
           <div class="form-grid">
             <div class="form-group">
-              <label for="chType">ປະເພດ</label>
+              <label for="chType">ປະເພດlabel>
               <select id="chType">
-                <option value="qr">qr</option>
-                <option value="wallet">wallet</option>
-              </select>
-            </div>
+                <option value="qr">qroption>
+                <option value="wallet">walletoption>
+              select>
+            div>
             <div class="form-group">
-              <label for="chName">ຊື່ຊ່ອງທາງ</label>
+              <label for="chName">ຊື່ຊ່ອງທາງlabel>
               <input type="text" id="chName" required />
-            </div>
+            div>
             <div class="form-group">
-              <label for="chAccount">ເລກບັນຊີ / ເບີ / ລາຍລະອຽດ</label>
+              <label for="chAccount">ເລກບັນຊີ / ເບີ / ລາຍລະອຽດlabel>
               <input type="text" id="chAccount" required />
-            </div>
+            div>
             <div class="form-group">
-              <label for="chHolder">ຊື່ເຈົ້າຂອງບັນຊີ</label>
+              <label for="chHolder">ຊື່ເຈົ້າຂອງບັນຊີlabel>
               <input type="text" id="chHolder" />
-            </div>
-          </div>
+            div>
+          div>
           <div class="form-group">
-            <label for="chQrUrl">ລິ້ງຮູບ QR (ຖ້າມີ)</label>
+            <label for="chQrUrl">ລິ້ງຮູບ QR (ຖ້າມີ)label>
             <input type="text" id="chQrUrl" />
-          </div>
+          div>
           <div class="form-group">
-            <label for="chNote">ຄຳແນະນຳເພີ່ມເຕີມ</label>
+            <label for="chNote">ຄຳແນະນຳເພີ່ມເຕີມlabel>
             <input type="text" id="chNote" />
-          </div>
-          <button type="submit" class="btn btn-primary">+ ເພີ່ມຊ່ອງທາງຊຳລະ</button>
-        </form>
+          div>
+          <button type="submit" class="btn btn-primary">+ ເພີ່ມຊ່ອງທາງຊຳລະbutton>
+        form>
 
         <hr style="margin:22px 0;border:none;border-top:1px solid var(--border);" />
-        <div class="list-grid" id="adminChannelsList"></div>
+        <div class="list-grid" id="adminChannelsList">div>
         <div style="margin-top:16px;">
-          <button type="button" class="btn btn-dark" id="saveAllChannelsBtn">💾 ບັນທຶກຊ່ອງທາງຊຳລະທັງໝົດ</button>
-        </div>
-      </div>
+          <button type="button" class="btn btn-dark" id="saveAllChannelsBtn">💾 ບັນທຶກຊ່ອງທາງຊຳລະທັງໝົດbutton>
+        div>
+      div>
 
-      <!-- Tab 3: ຄຳສັ່ງຊື້ -->
+      -- Tab 3: ຄຳສັ່ງຊື້ -->
       <div class="panel" id="tab-orders" style="display:none;">
         <div class="panel-head">
-          <h2>ລາຍການຄຳສັ່ງຊື້</h2>
-        </div>
-        <div id="adminOrdersList"></div>
-      </div>
-    </section>
-  </main>
+          <h2>ລາຍການຄຳສັ່ງຊື້h2>
+        div>
+        <div id="adminOrdersList">div>
+      div>
+    section>
+  main>
 
-  <!-- Modal ກວດອັດຕາແລກປ່ຽນ Real-time -->
+  -- Modal ກວດອັດຕາແລກປ່ຽນ Real-time -->
   <div class="modal-backdrop" id="fxModal">
     <div class="modal-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
         <div>
-          <h3 style="font-size:17px;font-weight:800;">ອັດຕາແລກປ່ຽນທຽບກີບ (Real-time)</h3>
-          <div id="fxMeta" style="font-size:12px;color:var(--muted);">ກຳລັງໂຫຼດຂໍ້ມູນ...</div>
-        </div>
-        <button type="button" class="btn btn-light" id="closeFxBtn">✕</button>
-      </div>
+          <h3 style="font-size:17px;font-weight:800;">ອັດຕາແລກປ່ຽນທຽບກີບ (Real-time)h3>
+          <div id="fxMeta" style="font-size:12px;color:var(--muted);">ກຳລັງໂຫຼດຂໍ້ມູນ...div>
+        div>
+        <button type="button" class="btn btn-light" id="closeFxBtn">✕button>
+      div>
 
-      <div class="fx-grid" id="fxRatesGrid"></div>
+      <div class="fx-grid" id="fxRatesGrid">div>
 
       <div class="fx-calc-box">
-        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">ຄິດໄລ່ແປງເງິນໄວ</div>
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">ຄິດໄລ່ແປງເງິນໄວdiv>
         <div class="fx-calc-row">
           <input type="number" id="fxAmountInput" min="0" step="any" value="100" placeholder="ຈຳນວນເງິນ..." />
           <select id="fxCurrencySelect">
-            <option value="USD">USD ($)</option>
-            <option value="THB">THB (฿)</option>
-            <option value="CNY">CNY (¥)</option>
-            <option value="VND">VND (₫)</option>
-            <option value="LAK">LAK (₭)</option>
-          </select>
-        </div>
-        <div id="fxConvertedResult" style="margin-top:10px;font-size:14px;font-weight:800;color:var(--accent);"></div>
-      </div>
+            <option value="USD">USD ($)option>
+            <option value="THB">THB (฿)option>
+            <option value="CNY">CNY (¥)option>
+            <option value="VND">VND (₫)option>
+            <option value="LAK">LAK (₭)option>
+          select>
+        div>
+        <div id="fxConvertedResult" style="margin-top:10px;font-size:14px;font-weight:800;color:var(--accent);">div>
+      div>
 
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" class="btn btn-light" id="refreshFxBtn">🔄 ອັບເດດເລດໃໝ່</button>
-      </div>
-    </div>
-  </div>
+        <button type="button" class="btn btn-light" id="refreshFxBtn">🔄 ອັບເດດເລດໃໝ່button>
+      div>
+    div>
+  div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast">div>
 
-  <script type="module" src="./admin.js"></script>
-</body>
-</html>
+  <script type="module" src="./admin.js">script>
+body>
+html>
