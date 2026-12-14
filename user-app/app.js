@@ -18,10 +18,10 @@ const FX_TTL_MS = 10 * 60 * 1000;
 const FX_TARGETS = ['USD', 'THB', 'CNY', 'VND'];
 
 const FALLBACK_LAK_RATES = {
-  USD: 21500,
-  THB: 620,
-  CNY: 2980,
-  VND: 0.85
+  USD: 22727,
+  THB: 679,
+  CNY: 3426,
+  VND: 0.88
 };
 
 let selectedCheckoutChannelId = null;
