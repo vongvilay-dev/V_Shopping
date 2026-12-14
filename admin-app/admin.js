@@ -10,6 +10,8 @@ const state = {
   channels: [],
   orders: [],
   categories: [...DEFAULT_CATEGORIES],
+  draftVariants: [],
+  activeVariantIndex: 0,
   fxRatesToLak: {
     LAK: 1,
     USD: 21500,
@@ -36,7 +38,7 @@ const tabPanels = {
   orders: document.getElementById("tab-orders"),
 };
 
-// Product Form, Category, Stars & FX + 60% Markup Elements
+// Product Form, Category, Stars, Variants & FX + 60% Markup Elements
 const productForm = document.getElementById("productForm");
 const prodIdEl = document.getElementById("prodId");
 const prodNameEl = document.getElementById("prodName");
@@ -57,6 +59,14 @@ const prodAutoMarkup60El = document.getElementById("prodAutoMarkup60");
 const prodMarkup60Btn = document.getElementById("prodMarkup60Btn");
 const prodFxHintEl = document.getElementById("prodFxHint");
 const prodBadgeEl = document.getElementById("prodBadge");
+
+const varLabelInputEl = document.getElementById("varLabelInput");
+const varPriceInputEl = document.getElementById("varPriceInput");
+const varImgInputEl = document.getElementById("varImgInput");
+const addVariantBtn = document.getElementById("addVariantBtn");
+const varMarkup60Btn = document.getElementById("varMarkup60Btn");
+const variantChipsListEl = document.getElementById("variantChipsList");
+
 const prodImgEl = document.getElementById("prodImg");
 const prodDescEl = document.getElementById("prodDesc");
 const resetProductFormBtn = document.getElementById("resetProductFormBtn");
@@ -173,6 +183,34 @@ function escapeHtml(str = "") {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function renderDraftVariants() {
+  if (!state.draftVariants.length) {
+    variantChipsListEl.innerHTML = `<span style="font-size:12px;color:var(--muted);">ຍັງບໍ່ໄດ້ເພີ່ມຕົວເລືອກ (ຖ້າບໍ່ມີ ຈະໃຊ້ລາຄາ ແລະ ຮູບຫຼັກຂອງສິນຄ້າ)</span>`;
+    return;
+  }
+
+  if (state.activeVariantIndex >= state.draftVariants.length) {
+    state.activeVariantIndex = 0;
+  }
+
+  const fallbackImg = normalizeImageUrl(prodImgEl.value);
+  variantChipsListEl.innerHTML = state.draftVariants
+    .map((v, idx) => {
+      const thumb = normalizeImageUrl(v.img) || fallbackImg;
+      const isActive = idx === state.activeVariantIndex;
+      return `
+        <div style="display:inline-flex;align-items:center;gap:4px;">
+          <button type="button" class="variant-chip ${isActive ? "active" : ""}" data-select-variant="${idx}">
+            ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(v.label)}" />` : ""}
+            <span>${escapeHtml(v.label)} — ${formatLak(v.price)}</span>
+          </button>
+          <button type="button" class="btn btn-danger" style="padding:5px 8px;font-size:11px;" data-remove-variant="${idx}" title="ລຶບຕົວເລືອກ">✕</button>
+        </div>
+      `;
+    })
+    .join("");
 }
 
 // ດຶງອັດຕາແລກປ່ຽນ Real-time (Base USD -> ແປງທຽບກັບ LAK)
@@ -347,8 +385,12 @@ function renderProducts() {
   adminProductsListEl.innerHTML = state.products
     .map((prod) => {
       const id = prod.id ?? prod._id ?? "";
-      const imgSrc = normalizeImageUrl(prod.img || prod.image || "");
+      const variants = Array.isArray(prod.variants) ? prod.variants : [];
+      const defaultVariant = variants[0];
+      const imgSrc = normalizeImageUrl(prod.img || prod.image || defaultVariant?.img || "");
       const stars = renderStarsText(prod.rating ?? prod.stars ?? 5);
+      const displayPrice = variants.length ? defaultVariant.price : prod.price;
+
       return `
         <div class="item-card">
           ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(prod.name || "")}" class="item-thumb" />` : ""}
@@ -360,7 +402,19 @@ function renderProducts() {
             <span>ໝວດໝູ່: ${escapeHtml(prod.category || "-")}</span>
             <span class="star-display">${escapeHtml(stars)}</span>
           </div>
-          <div style="font-size:15px;font-weight:800;color:var(--accent);">${formatLak(prod.price)}</div>
+          <div style="font-size:15px;font-weight:800;color:var(--accent);">${formatLak(displayPrice)}</div>
+          ${
+            variants.length
+              ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">${variants
+                  .map(
+                    (v) =>
+                      `<span style="font-size:11.5px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid var(--border);">${escapeHtml(
+                        v.label
+                      )}: ${formatLak(v.price)}</span>`
+                  )
+                  .join("")}</div>`
+              : ""
+          }
           ${prod.desc ? `<p style="font-size:12.5px;color:var(--muted);">${escapeHtml(prod.desc)}</p>` : ""}
           <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;">
             <button type="button" class="btn btn-light" style="flex:1;" data-edit-product="${escapeHtml(String(id))}">ແກ້ໄຂ</button>
@@ -433,6 +487,9 @@ function resetProductForm() {
   productForm.reset();
   syncCategories("electronics");
   setRatingValue(5);
+  state.draftVariants = [];
+  state.activeVariantIndex = 0;
+  renderDraftVariants();
   prodAutoMarkup60El.checked = true;
   state.lastCostLak = 0;
   prodFxHintEl.textContent = 'ປ້ອນເງິນຕ່າງປະເທດແລ້ວກົດ "ແປງເປັນ LAK" ເພື່ອຄິດໄລ່ຕົ້ນທຶນ + ກຳໄລ 60%';
@@ -460,6 +517,78 @@ starButtonsEl.addEventListener("click", (e) => {
 prodRatingInputEl.addEventListener("input", () => {
   setRatingValue(prodRatingInputEl.value);
 });
+
+// Variant Events
+addVariantBtn.addEventListener("click", () => {
+  const label = varLabelInputEl.value.trim();
+  const rawPrice = Number(varPriceInputEl.value || 0);
+  const img = varImgInputEl.value.trim();
+
+  if (!label) {
+    showToast("ກະລຸນາປ້ອນຊື່ຕົວເລືອກກ່ອນ");
+    return;
+  }
+
+  const finalPrice = rawPrice > 0 ? rawPrice : Number(prodPriceEl.value || 0);
+  state.draftVariants.push({
+    label,
+    price: finalPrice,
+    img,
+  });
+  state.activeVariantIndex = state.draftVariants.length - 1;
+  if (!prodPriceEl.value && finalPrice > 0) {
+    prodPriceEl.value = finalPrice;
+  }
+
+  varLabelInputEl.value = "";
+  varPriceInputEl.value = "";
+  varImgInputEl.value = "";
+  renderDraftVariants();
+  showToast(`ເພີ່ມຕົວເລືອກ "${label}" ແລ້ວ`);
+});
+
+varMarkup60Btn.addEventListener("click", () => {
+  const currentVarPrice = Number(varPriceInputEl.value || 0);
+  if (currentVarPrice > 0) {
+    const { sellingPrice } = applyMarkup60(currentVarPrice);
+    varPriceInputEl.value = sellingPrice;
+    showToast("ບວກກຳໄລ 60% ໃຫ້ລາຄາຕົວເລືອກແລ້ວ");
+    return;
+  }
+
+  if (state.draftVariants.length) {
+    state.draftVariants = state.draftVariants.map((v) => ({
+      ...v,
+      price: applyMarkup60(v.price).sellingPrice,
+    }));
+    renderDraftVariants();
+    showToast("ບວກກຳໄລ 60% ໃຫ້ທຸກຕົວເລືອກແລ້ວ");
+  } else {
+    showToast("ກະລຸນາປ້ອນລາຄາຕົວເລືອກກ່ອນ");
+  }
+});
+
+variantChipsListEl.addEventListener("click", (e) => {
+  const selectIdx = e.target.closest("[data-select-variant]")?.dataset.selectVariant;
+  const removeIdx = e.target.closest("[data-remove-variant]")?.dataset.removeVariant;
+
+  if (selectIdx !== undefined) {
+    state.activeVariantIndex = Number(selectIdx);
+    const chosen = state.draftVariants[state.activeVariantIndex];
+    if (chosen && chosen.price > 0) {
+      prodPriceEl.value = chosen.price;
+    }
+    renderDraftVariants();
+    return;
+  }
+
+  if (removeIdx !== undefined) {
+    state.draftVariants.splice(Number(removeIdx), 1);
+    renderDraftVariants();
+  }
+});
+
+prodImgEl.addEventListener("input", renderDraftVariants);
 
 // Auth & Navigation Events
 loginForm.addEventListener("submit", async (e) => {
@@ -509,12 +638,22 @@ prodPriceEl.addEventListener("input", () => {
 productForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const rating = clampRating(prodRatingInputEl.value);
+  const variants = state.draftVariants.map((v) => ({
+    label: v.label,
+    price: Number(v.price || 0),
+    img: v.img || "",
+  }));
+
+  const fallbackPrice = Number(prodPriceEl.value || 0);
+  const mainPrice = variants.length ? Number(variants[0].price || fallbackPrice) : fallbackPrice;
+
   const payload = {
     name: prodNameEl.value.trim(),
     category: prodCategoryEl.value,
     rating,
     stars: rating,
-    price: Number(prodPriceEl.value || 0),
+    price: mainPrice,
+    variants,
     costLak: state.lastCostLak || undefined,
     markupPercent: 60,
     badge: prodBadgeEl.value.trim(),
@@ -559,6 +698,15 @@ adminProductsListEl.addEventListener("click", async (e) => {
     prodCategoryEl.value = prod.category || "electronics";
     setRatingValue(prod.rating ?? prod.stars ?? 5);
     prodPriceEl.value = prod.price || 0;
+    state.draftVariants = Array.isArray(prod.variants)
+      ? prod.variants.map((v) => ({
+          label: v.label || "",
+          price: Number(v.price || 0),
+          img: v.img || "",
+        }))
+      : [];
+    state.activeVariantIndex = 0;
+    renderDraftVariants();
     state.lastCostLak = Number(prod.costLak || 0);
     prodBadgeEl.value = prod.badge || "";
     prodImgEl.value = prod.img || prod.image || "";
@@ -651,6 +799,7 @@ fxCurrencySelectEl.addEventListener("change", renderFxModal);
 (async function init() {
   syncCategories();
   setRatingValue(5);
+  renderDraftVariants();
   await fetchRealtimeFxRates(false);
   if (state.token) {
     setAuthState(true, state.token);
