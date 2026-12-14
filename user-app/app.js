@@ -1364,6 +1364,12 @@ document.getElementById('langSelect').addEventListener('change', (e) => {
   saveState();
   applyTranslations();
 });
+const adminLink = document.getElementById("adminPortalLink");
+const isAdminMode = new URLSearchParams(window.location.search).get("admin") === "1";
+if (adminLink && !isAdminMode) {
+  adminLink.style.display = "none";
+}
+
 
 window.addEventListener('hashchange', syncRouteView);
 
