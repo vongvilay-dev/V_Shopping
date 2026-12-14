@@ -4,12 +4,29 @@ import { escapeHtml, normalizeMediaUrl } from './shared/media-utils.js';
 
 const { STORAGE_KEYS } = APP_CONFIG;
 
+const FX_CACHE_KEY = 'vongvilay_fx_lak_v1';
+const FX_TTL_MS = 10 * 60 * 1000;
+const FX_TARGETS = ['USD', 'THB', 'CNY', 'VND'];
+
+const FALLBACK_LAK_RATES = {
+  USD: 21500,
+  THB: 620,
+  CNY: 2980,
+  VND: 0.85
+};
 
 const adminState = {
   token: sessionStorage.getItem(STORAGE_KEYS.ADMIN_TOKEN) || '',
   products: [],
   channels: [],
   orders: []
+};
+
+const fxState = {
+  ratesToLak: { ...FALLBACK_LAK_RATES },
+  updatedAt: '',
+  source: 'Fallback',
+  isFallback: true
 };
 
 function showToast(msg) {
@@ -22,6 +39,11 @@ function showToast(msg) {
 
 function formatPrice(amount) {
   return `${Number(amount || 0).toLocaleString('en-US')} ₭`;
+}
+
+function formatFxLak(amount) {
+  const num = Number(amount || 0);
+  return `${num.toLocaleString('en-US', { maximumFractionDigits: 2 })} ₭`;
 }
 
 function setAuthenticatedUI(isAuthed) {
@@ -173,6 +195,116 @@ function renderOrders() {
     .join('');
 }
 
+function renderFxModal() {
+  const grid = document.getElementById('fxRatesGrid');
+  const meta = document.getElementById('fxMeta');
+  if (!grid || !meta) return;
+
+  meta.textContent = `ແຫຼ່ງຂໍ້ມູນ: ${fxState.source}${fxState.isFallback ? ' (ເລດສຳຮອງ)' : ''} • ${fxState.updatedAt || 'ຍັງບໍ່ໄດ້ອັບເດດ'}`;
+
+  grid.innerHTML = FX_TARGETS.map((code) => {
+    const rate = fxState.ratesToLak[code] || 0;
+    const rateText = rate < 10
+      ? rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+      : rate.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+    return `
+      <div class="fx-box">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);">1 ${escapeHtml(code)}</div>
+        <div style="font-size:16px;font-weight:800;color:var(--text);margin-top:2px;">${escapeHtml(rateText)} ₭</div>
+      </div>
+    `;
+  }).join('');
+
+  updateFxConverter();
+}
+
+function updateFxConverter() {
+  const amountInput = document.getElementById('fxAmountInput');
+  const currencySelect = document.getElementById('fxCurrencySelect');
+  const resultEl = document.getElementById('fxConvertedResult');
+  if (!amountInput || !currencySelect || !resultEl) return;
+
+  const amount = Math.max(0, Number(amountInput.value || 0));
+  const currency = currencySelect.value;
+
+  if (currency === 'LAK') {
+    const breakdown = FX_TARGETS.map((code) => {
+      const rate = fxState.ratesToLak[code] || 1;
+      const converted = amount / rate;
+      return `${code}: ${converted.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+    }).join(' • ');
+    resultEl.textContent = `${formatFxLak(amount)} ≈ ${breakdown}`;
+    return;
+  }
+
+  const rate = fxState.ratesToLak[currency] || 0;
+  const lakValue = amount * rate;
+  resultEl.textContent = `${amount.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${currency} = ${formatFxLak(lakValue)}`;
+}
+
+async function fetchRealtimeLakRates(forceRefresh = false) {
+  if (!forceRefresh) {
+    try {
+      const cachedRaw = sessionStorage.getItem(FX_CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (Date.now() - cached.savedAt < FX_TTL_MS && cached.ratesToLak) {
+          fxState.ratesToLak = cached.ratesToLak;
+          fxState.updatedAt = cached.updatedAt;
+          fxState.source = cached.source;
+          fxState.isFallback = false;
+          renderFxModal();
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/LAK');
+    const data = await res.json();
+
+    if (data?.result === 'success' && data?.rates) {
+      const nextRates = {};
+      for (const code of FX_TARGETS) {
+        const lakPerUnit = Number(data.rates[code]);
+        if (lakPerUnit > 0) {
+          nextRates[code] = 1 / lakPerUnit;
+        } else {
+          nextRates[code] = FALLBACK_LAK_RATES[code];
+        }
+      }
+
+      const nowLabel = new Date().toLocaleString('lo-LA');
+      fxState.ratesToLak = nextRates;
+      fxState.updatedAt = nowLabel;
+      fxState.source = 'Open Exchange Rates API';
+      fxState.isFallback = false;
+
+      sessionStorage.setItem(FX_CACHE_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        ratesToLak: nextRates,
+        updatedAt: nowLabel,
+        source: fxState.source
+      }));
+
+      renderFxModal();
+      if (forceRefresh) showToast('ອັບເດດອັດຕາແລກປ່ຽນແລ້ວ');
+      return;
+    }
+    throw new Error('Invalid FX response');
+  } catch (err) {
+    console.warn('FX fetch fallback:', err);
+    fxState.ratesToLak = { ...FALLBACK_LAK_RATES };
+    fxState.updatedAt = new Date().toLocaleString('lo-LA');
+    fxState.source = 'Fallback';
+    fxState.isFallback = true;
+    renderFxModal();
+    showToast('ດຶງເລດ Real-time ບໍ່ໄດ້ ໃຊ້ເລດສຳຮອງຊົ່ວຄາວ');
+  }
+}
+
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const token = document.getElementById('adminTokenInput').value.trim();
@@ -263,6 +395,32 @@ document.getElementById('saveAllChannelsBtn').addEventListener('click', async ()
     showToast(res?.message || 'ບັນທຶກບໍ່ສຳເລັດ');
   }
 });
+
+document.getElementById('fxBtn')?.addEventListener('click', async () => {
+  const modal = document.getElementById('fxModal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  renderFxModal();
+  await fetchRealtimeLakRates(false);
+});
+
+document.getElementById('closeFxBtn')?.addEventListener('click', () => {
+  const modal = document.getElementById('fxModal');
+  if (modal) modal.style.display = 'none';
+});
+
+document.getElementById('fxModal')?.addEventListener('click', (e) => {
+  if (e.target.id === 'fxModal') {
+    e.currentTarget.style.display = 'none';
+  }
+});
+
+document.getElementById('refreshFxBtn')?.addEventListener('click', () => {
+  fetchRealtimeLakRates(true);
+});
+
+document.getElementById('fxAmountInput')?.addEventListener('input', updateFxConverter);
+document.getElementById('fxCurrencySelect')?.addEventListener('change', updateFxConverter);
 
 if (adminState.token) {
   setAuthenticatedUI(true);
