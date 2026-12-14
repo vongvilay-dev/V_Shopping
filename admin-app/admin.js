@@ -85,7 +85,7 @@ async function loadAllAdminData() {
 function renderProducts() {
   const wrap = document.getElementById('adminProductsList');
   if (!adminState.products.length) {
-    wrap.innerHTML = `<p style="color:var(--muted);">ຍັງບໍ່ມີສິນຄ້າໃນລະບົບ.p>`;
+    wrap.innerHTML = `<p style="color:var(--muted);">ຍັງບໍ່ມີສິນຄ້າໃນລະບົບ.</p>`;
     return;
   }
 
@@ -97,15 +97,15 @@ function renderProducts() {
       return `
         <div class="item-card">
           ${img ? `<img class="item-thumb" src="${escapeHtml(img)}" alt="${escapeHtml(name)}" />` : ''}
-          <div style="font-size:11px;font-weight:700;color:var(--accent);">${escapeHtml(p.category || '')} • ${escapeHtml(p.id)}div>
-          <div style="font-weight:800;font-size:15px;">${escapeHtml(name)}div>
-          <div style="font-size:14px;font-weight:700;">${escapeHtml(formatPrice(p.price))}div>
-          <div style="font-size:12.5px;color:var(--muted);">${escapeHtml(desc)}div>
+          <div style="font-size:11px;font-weight:700;color:var(--accent);">${escapeHtml(p.category || '')} • ${escapeHtml(p.id)}</div>
+          <div style="font-weight:800;font-size:15px;">${escapeHtml(name)}</div>
+          <div style="font-size:14px;font-weight:700;">${escapeHtml(formatPrice(p.price))}</div>
+          <div style="font-size:12.5px;color:var(--muted);">${escapeHtml(desc)}</div>
           <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;">
-            <button type="button" class="btn btn-light" data-edit-id="${escapeHtml(p.id)}">ແກ້ໄຂbutton>
-            <button type="button" class="btn btn-danger" data-del-id="${escapeHtml(p.id)}">ລົບbutton>
-          div>
-        div>
+            <button type="button" class="btn btn-light" data-edit-id="${escapeHtml(p.id)}">ແກ້ໄຂ</button>
+            <button type="button" class="btn btn-danger" data-del-id="${escapeHtml(p.id)}">ລົບ</button>
+          </div>
+        </div>
       `;
     })
     .join('');
@@ -143,7 +143,7 @@ function renderProducts() {
 function renderChannels() {
   const wrap = document.getElementById('adminChannelsList');
   if (!adminState.channels.length) {
-    wrap.innerHTML = `<p style="color:var(--muted);">ຍັງບໍ່ມີຊ່ອງທາງຊຳລະ.p>`;
+    wrap.innerHTML = `<p style="color:var(--muted);">ຍັງບໍ່ມີຊ່ອງທາງຊຳລະ.</p>`;
     return;
   }
 
@@ -151,12 +151,12 @@ function renderChannels() {
     .map(
       (ch, idx) => `
         <div class="item-card">
-          <div style="font-size:11px;font-weight:800;color:var(--accent);">${escapeHtml(String(ch.type || '').toUpperCase())}div>
-          <div style="font-weight:800;">${escapeHtml(ch.name)}div>
-          <div style="font-size:13px;">${escapeHtml(ch.account)}div>
-          <div style="font-size:12px;color:var(--muted);">${escapeHtml(ch.holder || '')}div>
-          <button type="button" class="btn btn-danger" data-remove-ch="${idx}">ລົບຊ່ອງທາງbutton>
-        div>
+          <div style="font-size:11px;font-weight:800;color:var(--accent);">${escapeHtml(String(ch.type || '').toUpperCase())}</div>
+          <div style="font-weight:800;">${escapeHtml(ch.name)}</div>
+          <div style="font-size:13px;">${escapeHtml(ch.account)}</div>
+          <div style="font-size:12px;color:var(--muted);">${escapeHtml(ch.holder || '')}</div>
+          <button type="button" class="btn btn-danger" data-remove-ch="${idx}">ລົບຊ່ອງທາງ</button>
+        </div>
       `
     )
     .join('');
@@ -173,7 +173,7 @@ function renderChannels() {
 function renderOrders() {
   const wrap = document.getElementById('adminOrdersList');
   if (!adminState.orders.length) {
-    wrap.innerHTML = `<p style="color:var(--muted);">ຍັງບໍ່ມີຂໍ້ມູນຄຳສັ່ງຊື້ (ຫຼື ກວດສອບ endpoint admin_orders ໃນ GAS).p>`;
+    wrap.innerHTML = `<p style="color:var(--muted);">ຍັງບໍ່ມີຂໍ້ມູນຄຳສັ່ງຊື້ (ຫຼື ກວດສອບ endpoint admin_orders ໃນ GAS).</p>`;
     return;
   }
 
@@ -182,14 +182,14 @@ function renderOrders() {
       (ord) => `
         <div class="order-row">
           <div class="order-top">
-            <strong>${escapeHtml(ord.id)}strong>
-            <span>${escapeHtml(ord.status || 'NEW')}span>
-          div>
+            <strong>${escapeHtml(ord.id)}</strong>
+            <span>${escapeHtml(ord.status || 'NEW')}</span>
+          </div>
           <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">
             ${escapeHtml(ord.createdAt || '')} • ${escapeHtml(ord.customer?.name || '')} (${escapeHtml(ord.customer?.phone || '')})
-          div>
-          <div style="font-weight:800;">ຍອດລວມ: ${escapeHtml(formatPrice(ord.total))}div>
-        div>
+          </div>
+          <div style="font-weight:800;">ຍອດລວມ: ${escapeHtml(formatPrice(ord.total))}</div>
+        </div>
       `
     )
     .join('');
@@ -210,9 +210,9 @@ function renderFxModal() {
 
     return `
       <div class="fx-box">
-        <div style="font-size:12px;font-weight:800;color:var(--muted);">1 ${escapeHtml(code)}div>
-        <div style="font-size:16px;font-weight:800;color:var(--text);margin-top:2px;">${escapeHtml(rateText)} ₭div>
-      div>
+        <div style="font-size:12px;font-weight:800;color:var(--muted);">1 ${escapeHtml(code)}</div>
+        <div style="font-size:16px;font-weight:800;color:var(--text);margin-top:2px;">${escapeHtml(rateText)} ₭</div>
+      </div>
     `;
   }).join('');
 
