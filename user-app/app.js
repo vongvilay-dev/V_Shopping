@@ -1,11 +1,12 @@
-import { APP_CONFIG } from '../shared/config.js';
-import { StoreAPI } from '../shared/store-api.js';
+import { APP_CONFIG } from './shared/config.js';
+import { StoreAPI } from './shared/store-api.js';
 import {
   escapeHtml,
   escapeJsAttr,
   normalizeMediaUrl,
   handleSmartImageError
-} from '../shared/media-utils.js';
+} from './shared/media-utils.js';
+
 
 const { STORAGE_KEYS, PROMO, STORE_WHATSAPP_DIGITS, STORE_CONTACT } = APP_CONFIG;
 
