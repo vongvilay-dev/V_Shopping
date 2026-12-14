@@ -11,7 +11,6 @@ const STORE_CONTACT = {
   email: 'Saisathomevongvilay@gmail.com'
 };
 
-const ADMIN_PIN = '99922246';
 const CUSTOM_PRODUCTS_KEY = 'vs_custom_products';
 const PAYMENT_CHANNELS_KEY = 'vs_payment_channels_v2';
 const PROMO_CLAIMS_KEY = 'vs_promo_claims_v1';
@@ -22,9 +21,6 @@ let ACTIVE_PROMO_CAMPAIGN_ID = 'SAVE10_2026_12';
 const PROMO_CODE = 'SAVE10';
 const PROMO_DISCOUNT_RATE = 0.10;
 
-let isAdmin = sessionStorage.getItem('vs_admin_mode') === '1';
-let editingProductId = null;
-let editingPayChannelId = null;
 let selectedCheckoutChannelId = null;
 let activeProductId = null;
 
@@ -55,12 +51,7 @@ const UI = {
   lo: {
     topbar: '✨ ສົ່ງໄວທົ່ວປະເທດ • ໃຊ້ໂຄ້ດ SAVE10 ຫຼຸດທັນທີ 10% (1 ຄັ້ງ/ຜູ້ໃຊ້/ໂປໂມຊັ່ນ) • WhatsApp: +8562096944959',
     brandSub: 'ຮ້ານຄ້າອອນລາຍນ໌ຄົບວົງຈອນ',
-    adminLogin: '🔒 Admin',
-    adminLogout: '🔓 Admin (ອອກ)',
-    addProdBtn: 'ໂພດສິນຄ້າ',
-    addPayChannelBtn: 'QR & ບັດ/ກະເປົາ',
-    editProdBtn: 'ແກ້ໄຂ',
-    delProdBtn: 'ລົບ',
+    adminPortal: '🔐 ໜ້າ Admin',
     syncProdBtn: 'Sync',
     ordersBtn: 'ປະຫວັດບິນ',
     cartBtn: 'ກະຕ່າ',
@@ -101,31 +92,6 @@ const UI = {
     freeShipping: 'ຟຣີ',
     total: 'ຍອດຊຳລະທັງໝົດ',
     checkoutBtn: 'ດຳເນີນການສັ່ງຊື້',
-    addProdModalTitle: 'ໂພດສິນຄ້າໃໝ່ເຂົ້າຮ້ານ',
-    editProdModalTitle: 'ແກ້ໄຂຂໍ້ມູນສິນຄ້າ',
-    lblProdName: 'ຊື່ສິນຄ້າ',
-    lblProdPrice: 'ລາຄາ (LAK)',
-    lblProdCategory: 'ໝວດໝູ່',
-    lblProdBadge: 'ປ້າຍ (ເຊັ່ນ NEW, HOT)',
-    lblProdRating: 'ຄະແນນດາວ (★)',
-    lblProdImg: 'ລິ້ງຮູບພາບ (Google Drive ຫຼື URL)',
-    lblProdDesc: 'ລາຍລະອຽດສິນຄ້າ',
-    saveProdBtn: 'ບັນທຶກສິນຄ້າ',
-    clearCustomProdBtn: 'ລ້າງສິນຄ້າທີ່ໂພດເອງ',
-    adminPayPanelTitle: 'ຈັດການ QR Code ແລະ Mastercard & Credit Card (ສະແດງໃຫ້ລູກຄ້າຊຳລະ)',
-    adminPayAddBtn: 'ເພີ່ມ QR / ບັດ',
-    payChannelAddTitle: 'ເພີ່ມຊ່ອງທາງ QR Code / Mastercard & Credit Card',
-    payChannelEditTitle: 'ແກ້ໄຂຊ່ອງທາງຊຳລະເງິນ',
-    lblPayChannelType: 'ປະເພດຊ່ອງທາງ',
-    optPayTypeQr: 'QR Code ທະນາຄານ / ການໂອນ',
-    optPayTypeWallet: 'Mastercard & Credit Card / ກະເປົາອອນໄລນ໌',
-    lblPayChannelName: 'ຊື່ຊ່ອງທາງ (ເຊັ່ນ BCEL QR, Mastercard & Credit Card)',
-    lblPayChannelAccount: 'ເລກບັນຊີ / ໝາຍເລກບັດຫຼືກະເປົາ / ເບີ',
-    lblPayChannelHolder: 'ຊື່ເຈົ້າຂອງບັນຊີ / ບັດ',
-    lblPayChannelQrUrl: 'ລິ້ງຮູບ QR Code (Google Drive ຫຼື URL)',
-    lblPayChannelQrFile: 'ຫຼື ເລືອກໄຟລ໌ຮູບ QR Code ຈາກເຄື່ອງ',
-    lblPayChannelNote: 'ຄຳແນະນຳໃຫ້ລູກຄ້າ',
-    savePayChannelBtn: 'ບັນທຶກຊ່ອງທາງຊຳລະ',
     checkoutTitle: 'ຢືນຢັນຂໍ້ມູນການສັ່ງຊື້',
     lblName: 'ຊື່ ແລະ ນາມສະກຸນ',
     lblPhone: 'ເບີໂທລະສັບຕິດຕໍ່',
@@ -157,29 +123,13 @@ const UI = {
     toastPromoAlreadyUsed: 'ສິດສ່ວນຫຼຸດ 10% ຂອງໂປໂມຊັ່ນນີ້ຖືກໃຊ້ໄປແລ້ວ (ຈຳຊື່/ເບີ/ເຄື່ອງ/Google/IP)',
     toastCartEmpty: 'ກະລຸນາເພີ່ມສິນຄ້າໃສ່ກະຕ່າກ່ອນ',
     toastOrderOk: 'ສັ່ງຊື້ສຳເລັດ ແລະ ສົ່ງບິນໄປຫາຮ້ານແລ້ວ',
-    toastProdAdded: 'ໂພດສິນຄ້າໃໝ່ສຳເລັດແລ້ວ',
-    toastProdUpdated: 'ແກ້ໄຂຂໍ້ມູນສິນຄ້າສຳເລັດແລ້ວ',
-    toastProdDeleted: 'ລົບສິນຄ້າສຳເລັດແລ້ວ',
-    toastProdCleared: 'ລ້າງສິນຄ້າທີ່ໂພດເອງແລ້ວ',
-    toastPayAdded: 'ເພີ່ມຊ່ອງທາງຊຳລະເງິນແລ້ວ',
-    toastPayUpdated: 'ແກ້ໄຂຊ່ອງທາງຊຳລະເງິນແລ້ວ',
-    toastPayDeleted: 'ລົບຊ່ອງທາງຊຳລະເງິນແລ້ວ',
     toastSynced: 'Sync ຂໍ້ມູນສຳເລັດແລ້ວ',
-    toastCopied: 'ຄັດລອກຂໍ້ມູນແລ້ວ',
-    toastAdminOnly: 'ສະເພາະແອັດມິ້ນເທົ່ານັ້ນ',
-    toastAdminIn: 'ເຂົ້າສູ່ໂໝດແອັດມິ້ນແລ້ວ',
-    toastAdminOut: 'ອອກຈາກໂໝດແອັດມິ້ນແລ້ວ',
-    toastAdminWrongPin: 'ລະຫັດແອັດມິ້ນບໍ່ຖືກຕ້ອງ'
+    toastCopied: 'ຄັດລອກຂໍ້ມູນແລ້ວ'
   },
   th: {
     topbar: '✨ ส่งไวทั่วประเทศ • ใช้โค้ด SAVE10 ลดทันที 10% (1 ครั้ง/ผู้ใช้/โปรโมชั่น) • WhatsApp: +8562096944959',
     brandSub: 'ร้านค้าออนไลน์ครบวงจร',
-    adminLogin: '🔒 Admin',
-    adminLogout: '🔓 Admin (ออก)',
-    addProdBtn: 'โพสต์สินค้า',
-    addPayChannelBtn: 'QR & บัตร/กระเป๋า',
-    editProdBtn: 'แก้ไข',
-    delProdBtn: 'ลบ',
+    adminPortal: '🔐 หน้า Admin',
     syncProdBtn: 'Sync',
     ordersBtn: 'ประวัติคำสั่งซื้อ',
     cartBtn: 'ตะกร้า',
@@ -220,31 +170,6 @@ const UI = {
     freeShipping: 'ฟรี',
     total: 'ยอดชำระทั้งหมด',
     checkoutBtn: 'ดำเนินการสั่งซื้อ',
-    addProdModalTitle: 'โพสต์สินค้าใหม่เข้าร้าน',
-    editProdModalTitle: 'แก้ไขข้อมูลสินค้า',
-    lblProdName: 'ชื่อสินค้า',
-    lblProdPrice: 'ราคา (LAK)',
-    lblProdCategory: 'หมวดหมู่',
-    lblProdBadge: 'ป้าย (เช่น NEW, HOT)',
-    lblProdRating: 'คะแนนดาว (★)',
-    lblProdImg: 'ลิงก์รูปภาพ (Google Drive หรือ URL)',
-    lblProdDesc: 'รายละเอียดสินค้า',
-    saveProdBtn: 'บันทึกสินค้า',
-    clearCustomProdBtn: 'ล้างสินค้าที่โพสต์เอง',
-    adminPayPanelTitle: 'จัดการ QR Code และ Mastercard & Credit Card (แสดงให้ลูกค้าชำระ)',
-    adminPayAddBtn: 'เพิ่ม QR / บัตร',
-    payChannelAddTitle: 'เพิ่มช่องทาง QR Code / Mastercard & Credit Card',
-    payChannelEditTitle: 'แก้ไขช่องทางชำระเงิน',
-    lblPayChannelType: 'ประเภทช่องทาง',
-    optPayTypeQr: 'QR Code ธนาคาร / การโอน',
-    optPayTypeWallet: 'Mastercard & Credit Card / กระเป๋าออนไลน์',
-    lblPayChannelName: 'ชื่อช่องทาง (เช่น BCEL QR, Mastercard & Credit Card)',
-    lblPayChannelAccount: 'เลขบัญชี / เลขบัตรหรือกระเป๋า / เบอร์',
-    lblPayChannelHolder: 'ชื่อเจ้าของบัญชี / บัตร',
-    lblPayChannelQrUrl: 'ลิงก์รูป QR Code (Google Drive หรือ URL)',
-    lblPayChannelQrFile: 'หรืออัปโหลดไฟล์รูป QR Code จากเครื่อง',
-    lblPayChannelNote: 'คำแนะนำให้ลูกค้า',
-    savePayChannelBtn: 'บันทึกช่องทางชำระ',
     checkoutTitle: 'ยืนยันข้อมูลการสั่งซื้อ',
     lblName: 'ชื่อ - นามสกุล',
     lblPhone: 'เบอร์โทรศัพท์ติดต่อ',
@@ -276,29 +201,13 @@ const UI = {
     toastPromoAlreadyUsed: 'สิทธิ์ส่วนลด 10% ของโปรโมชั่นนี้ถูกใช้ไปแล้ว (จำชื่อ/เบอร์/เครื่อง/Google/IP)',
     toastCartEmpty: 'กรุณาเพิ่มสินค้าลงตะกร้าก่อน',
     toastOrderOk: 'สั่งซื้อสำเร็จและส่งบิลไปยังร้านแล้ว',
-    toastProdAdded: 'โพสต์สินค้าใหม่สำเร็จแล้ว',
-    toastProdUpdated: 'แก้ไขข้อมูลสินค้าสำเร็จแล้ว',
-    toastProdDeleted: 'ลบสินค้าสำเร็จแล้ว',
-    toastProdCleared: 'ล้างสินค้าที่โพสต์เองแล้ว',
-    toastPayAdded: 'เพิ่มช่องทางชำระเงินแล้ว',
-    toastPayUpdated: 'แก้ไขช่องทางชำระเงินแล้ว',
-    toastPayDeleted: 'ลบช่องทางชำระเงินแล้ว',
     toastSynced: 'Sync ข้อมูลเรียบร้อยแล้ว',
-    toastCopied: 'คัดลอกข้อมูลแล้ว',
-    toastAdminOnly: 'เฉพาะแอดมินเท่านั้น',
-    toastAdminIn: 'เข้าสู่โหมดแอดมินแล้ว',
-    toastAdminOut: 'ออกจากโหมดแอดมินแล้ว',
-    toastAdminWrongPin: 'รหัสแอดมินไม่ถูกต้อง'
+    toastCopied: 'คัดลอกข้อมูลแล้ว'
   },
   vi: {
     topbar: '✨ Giao hàng nhanh • Mã SAVE10 giảm 10% (1 lần/khách/đợt) • WhatsApp: +8562096944959',
     brandSub: 'Cửa hàng trực tuyến toàn diện',
-    adminLogin: '🔒 Admin',
-    adminLogout: '🔓 Admin (Thoát)',
-    addProdBtn: 'Đăng sản phẩm',
-    addPayChannelBtn: 'QR & Thẻ/Ví',
-    editProdBtn: 'Sửa',
-    delProdBtn: 'Xóa',
+    adminPortal: '🔐 Trang Admin',
     syncProdBtn: 'Sync',
     ordersBtn: 'Đơn đã đặt',
     cartBtn: 'Giỏ hàng',
@@ -339,31 +248,6 @@ const UI = {
     freeShipping: 'Miễn phí',
     total: 'Tổng thanh toán',
     checkoutBtn: 'Tiến hành đặt hàng',
-    addProdModalTitle: 'Đăng sản phẩm mới',
-    editProdModalTitle: 'Chỉnh sửa sản phẩm',
-    lblProdName: 'Tên sản phẩm',
-    lblProdPrice: 'Giá (LAK)',
-    lblProdCategory: 'Danh mục',
-    lblProdBadge: 'Nhãn (VD: NEW, HOT)',
-    lblProdRating: 'Số sao (★)',
-    lblProdImg: 'Link ảnh (Google Drive hoặc URL)',
-    lblProdDesc: 'Mô tả sản phẩm',
-    saveProdBtn: 'Lưu sản phẩm',
-    clearCustomProdBtn: 'Xóa SP tự đăng',
-    adminPayPanelTitle: 'Quản lý QR Code & Mastercard / Thẻ tín dụng (Hiển thị cho khách thanh toán)',
-    adminPayAddBtn: 'Thêm QR / Thẻ',
-    payChannelAddTitle: 'Thêm kênh QR Code / Mastercard & Thẻ tín dụng',
-    payChannelEditTitle: 'Chỉnh sửa kênh thanh toán',
-    lblPayChannelType: 'Loại kênh',
-    optPayTypeQr: 'QR Code ngân hàng / chuyển khoản',
-    optPayTypeWallet: 'Mastercard & Credit Card / Ví điện tử',
-    lblPayChannelName: 'Tên kênh (VD: BCEL QR, Mastercard & Credit Card)',
-    lblPayChannelAccount: 'Số tài khoản / Thẻ hoặc Ví / SĐT',
-    lblPayChannelHolder: 'Chủ tài khoản / Chủ thẻ',
-    lblPayChannelQrUrl: 'Link ảnh QR Code (Google Drive hoặc URL)',
-    lblPayChannelQrFile: 'Hoặc tải ảnh QR Code từ máy',
-    lblPayChannelNote: 'Hướng dẫn cho khách',
-    savePayChannelBtn: 'Lưu kênh thanh toán',
     checkoutTitle: 'Xác nhận thông tin đặt hàng',
     lblName: 'Họ và tên',
     lblPhone: 'Số điện thoại',
@@ -395,29 +279,13 @@ const UI = {
     toastPromoAlreadyUsed: 'Ưu đãi 10% đợt này đã được sử dụng (nhớ tên/SĐT/thiết bị/Google/IP)',
     toastCartEmpty: 'Vui lòng thêm sản phẩm vào giỏ trước',
     toastOrderOk: 'Đặt hàng thành công và đã gửi thông báo',
-    toastProdAdded: 'Đã đăng sản phẩm mới',
-    toastProdUpdated: 'Đã cập nhật sản phẩm',
-    toastProdDeleted: 'Đã xóa sản phẩm',
-    toastProdCleared: 'Đã xóa sản phẩm tự đăng',
-    toastPayAdded: 'Đã thêm kênh thanh toán',
-    toastPayUpdated: 'Đã cập nhật kênh thanh toán',
-    toastPayDeleted: 'Đã xóa kênh thanh toán',
     toastSynced: 'Đã Sync dữ liệu thành công',
-    toastCopied: 'Đã sao chép',
-    toastAdminOnly: 'Chỉ dành cho Admin',
-    toastAdminIn: 'Đã bật chế độ Admin',
-    toastAdminOut: 'Đã tắt chế độ Admin',
-    toastAdminWrongPin: 'Mã PIN Admin không đúng'
+    toastCopied: 'Đã sao chép'
   },
   en: {
     topbar: '✨ Fast delivery • Code SAVE10 for 10% off (1x/user/promo) • WhatsApp: +8562096944959',
     brandSub: 'Modern Online Storefront',
-    adminLogin: '🔒 Admin',
-    adminLogout: '🔓 Admin (Exit)',
-    addProdBtn: 'Post Product',
-    addPayChannelBtn: 'QR & Cards',
-    editProdBtn: 'Edit',
-    delProdBtn: 'Delete',
+    adminPortal: '🔐 Admin Page',
     syncProdBtn: 'Sync',
     ordersBtn: 'Orders',
     cartBtn: 'Cart',
@@ -458,31 +326,6 @@ const UI = {
     freeShipping: 'Free',
     total: 'Total',
     checkoutBtn: 'Proceed to Checkout',
-    addProdModalTitle: 'Post New Store Product',
-    editProdModalTitle: 'Edit Store Product',
-    lblProdName: 'Product Name',
-    lblProdPrice: 'Price (LAK)',
-    lblProdCategory: 'Category',
-    lblProdBadge: 'Badge (e.g. NEW, HOT)',
-    lblProdRating: 'Star Rating (★)',
-    lblProdImg: 'Image URL (Google Drive or URL)',
-    lblProdDesc: 'Description',
-    saveProdBtn: 'Save Product',
-    clearCustomProdBtn: 'Clear Custom',
-    adminPayPanelTitle: 'Manage QR Codes & Mastercard / Credit Cards (Shown to Customers)',
-    adminPayAddBtn: 'Add QR / Card',
-    payChannelAddTitle: 'Add QR Code / Mastercard & Credit Card',
-    payChannelEditTitle: 'Edit Payment Channel',
-    lblPayChannelType: 'Channel Type',
-    optPayTypeQr: 'Bank / Transfer QR Code',
-    optPayTypeWallet: 'Mastercard & Credit Card / Wallet',
-    lblPayChannelName: 'Channel Name (e.g. BCEL QR, Mastercard & Credit Card)',
-    lblPayChannelAccount: 'Account / Card or Wallet ID / Phone',
-    lblPayChannelHolder: 'Account / Card Holder Name',
-    lblPayChannelQrUrl: 'QR Code Image URL (Google Drive or URL)',
-    lblPayChannelQrFile: 'Or Upload QR Image from Device',
-    lblPayChannelNote: 'Customer Payment Note',
-    savePayChannelBtn: 'Save Payment Channel',
     checkoutTitle: 'Checkout Details',
     lblName: 'Full Name',
     lblPhone: 'Phone Number',
@@ -514,19 +357,8 @@ const UI = {
     toastPromoAlreadyUsed: 'This batch 10% promo was already claimed (name/phone/device/Google/IP)',
     toastCartEmpty: 'Add at least one item first',
     toastOrderOk: 'Order placed and sent to store',
-    toastProdAdded: 'New product posted',
-    toastProdUpdated: 'Product updated',
-    toastProdDeleted: 'Product deleted',
-    toastProdCleared: 'Cleared custom products',
-    toastPayAdded: 'Payment channel added',
-    toastPayUpdated: 'Payment channel updated',
-    toastPayDeleted: 'Payment channel deleted',
     toastSynced: 'Synced data',
-    toastCopied: 'Copied to clipboard',
-    toastAdminOnly: 'Admin access required',
-    toastAdminIn: 'Admin mode enabled',
-    toastAdminOut: 'Admin mode exited',
-    toastAdminWrongPin: 'Incorrect admin PIN'
+    toastCopied: 'Copied to clipboard'
   }
 };
 
@@ -542,6 +374,26 @@ const state = {
   remoteProducts: [],
   paymentChannels: Array.isArray(storedChannels) && storedChannels.length ? storedChannels : [...DEFAULT_PAYMENT_CHANNELS]
 };
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeJsAttr(value) {
+  return String(value ?? '')
+    .replace(/\/g, '\\')
+    .replace(/'/g, "\'")
+    .replace(/"/g, '&quot;')
+    .replace(/
+/g, '\n')
+    .replace(/
+/g, '');
+}
 
 function getOrCreateDeviceId() {
   let id = localStorage.getItem(DEVICE_ID_KEY);
@@ -742,8 +594,8 @@ function renderProductPage(id) {
     relatedWrap.style.display = 'none';
     container.innerHTML = `
       <div class="empty">
-        <p style="margin-bottom:14px;">${dict.productNotFound}</p>
-        <button type="button" class="btn-accent" onclick="navigateToCatalog(false)">${dict.backToCatalog}</button>
+        <p style="margin-bottom:14px;">${escapeHtml(dict.productNotFound)}</p>
+        <button type="button" class="btn-accent" onclick="navigateToCatalog(false)">${escapeHtml(dict.backToCatalog)}</button>
       </div>
     `;
     return;
@@ -753,45 +605,46 @@ function renderProductPage(id) {
   const catLabel = dict.cats[p.category] || p.category;
   const fallbackImg = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
   const imgUrl = normalizeMediaUrl(p.img, fallbackImg);
-  const rawEsc = String(p.img || '').replace(/'/g, "\\'");
+  const rawEsc = escapeJsAttr(p.img || '');
+  const idEsc = escapeJsAttr(p.id);
 
   breadcrumb.textContent = `${dict.cats.all} / ${catLabel} / ${txt.name}`;
 
   container.innerHTML = `
     <div class="product-detail-card">
       <div class="detail-gallery">
-        <img src="${imgUrl}" alt="${txt.name}" onerror="handleSmartImageError(this, '${rawEsc}', '${fallbackImg}')" />
-        ${p.badge ? `<span class="card-tag" style="top:14px;left:14px;font-size:12px;padding:5px 12px;">${p.badge}</span>` : ''}
+        <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(txt.name)}" onerror="handleSmartImageError(this, '${rawEsc}', '${escapeJsAttr(fallbackImg)}')" />
+        ${p.badge ? `<span class="card-tag" style="top:14px;left:14px;font-size:12px;padding:5px 12px;">${escapeHtml(p.badge)}</span>` : ''}
       </div>
       <div class="detail-info">
-        <div class="detail-cat">${catLabel}</div>
-        <h1 class="detail-title">${txt.name}</h1>
+        <div class="detail-cat">${escapeHtml(catLabel)}</div>
+        <h1 class="detail-title">${escapeHtml(txt.name)}</h1>
         <div class="detail-meta-row">
-          <span class="detail-price">${formatPrice(p.price)}</span>
+          <span class="detail-price">${escapeHtml(formatPrice(p.price))}</span>
           <span class="rating" style="font-size:14px;">★ ${Number(p.rating || 5).toFixed(1)}</span>
         </div>
-        <p class="detail-desc">${txt.desc}</p>
+        <p class="detail-desc">${escapeHtml(txt.desc)}</p>
         <div class="detail-specs">
           <div class="detail-spec-item">
-            <span>${dict.specCategoryLabel}</span>
-            <strong>${catLabel}</strong>
+            <span>${escapeHtml(dict.specCategoryLabel)}</span>
+            <strong>${escapeHtml(catLabel)}</strong>
           </div>
           <div class="detail-spec-item">
-            <span>${dict.specCodeLabel}</span>
-            <strong>${p.id}</strong>
+            <span>${escapeHtml(dict.specCodeLabel)}</span>
+            <strong>${escapeHtml(p.id)}</strong>
           </div>
           <div class="detail-spec-item">
-            <span>${dict.specStatusLabel}</span>
-            <strong>${dict.specStatusVal}</strong>
+            <span>${escapeHtml(dict.specStatusLabel)}</span>
+            <strong>${escapeHtml(dict.specStatusVal)}</strong>
           </div>
           <div class="detail-spec-item">
-            <span>${dict.specRatingLabel}</span>
+            <span>${escapeHtml(dict.specRatingLabel)}</span>
             <strong>★ ${Number(p.rating || 5).toFixed(1)} / 5.0</strong>
           </div>
         </div>
         <div class="detail-actions">
-          <button type="button" class="btn-add" onclick="addToCart('${p.id}')">🛒 ${dict.addToCart}</button>
-          <button type="button" class="btn-accent" onclick="buyProductNow('${p.id}')">⚡ ${dict.buyNow}</button>
+          <button type="button" class="btn-add" onclick="addToCart('${idEsc}')">🛒 ${escapeHtml(dict.addToCart)}</button>
+          <button type="button" class="btn-accent" onclick="buyProductNow('${idEsc}')">⚡ ${escapeHtml(dict.buyNow)}</button>
         </div>
       </div>
     </div>
@@ -804,24 +657,25 @@ function renderProductPage(id) {
       .map((rel) => {
         const rTxt = getProductText(rel);
         const rImg = normalizeMediaUrl(rel.img, fallbackImg);
-        const rRawEsc = String(rel.img || '').replace(/'/g, "\\'");
+        const rRawEsc = escapeJsAttr(rel.img || '');
+        const rIdEsc = escapeJsAttr(rel.id);
         return `
           <article class="card">
-            <div class="card-media" onclick="navigateToProductPage('${rel.id}')">
-              <img src="${rImg}" alt="${rTxt.name}" loading="lazy" onerror="handleSmartImageError(this, '${rRawEsc}', '${fallbackImg}')" />
-              ${rel.badge ? `<span class="card-tag">${rel.badge}</span>` : ''}
+            <div class="card-media" onclick="navigateToProductPage('${rIdEsc}')">
+              <img src="${escapeHtml(rImg)}" alt="${escapeHtml(rTxt.name)}" loading="lazy" onerror="handleSmartImageError(this, '${rRawEsc}', '${escapeJsAttr(fallbackImg)}')" />
+              ${rel.badge ? `<span class="card-tag">${escapeHtml(rel.badge)}</span>` : ''}
             </div>
             <div class="card-body">
-              <div class="card-cat">${dict.cats[rel.category] || rel.category}</div>
-              <h3 class="card-title" onclick="navigateToProductPage('${rel.id}')">${rTxt.name}</h3>
-              <p class="card-desc">${rTxt.desc}</p>
+              <div class="card-cat">${escapeHtml(dict.cats[rel.category] || rel.category)}</div>
+              <h3 class="card-title" onclick="navigateToProductPage('${rIdEsc}')">${escapeHtml(rTxt.name)}</h3>
+              <p class="card-desc">${escapeHtml(rTxt.desc)}</p>
               <div class="card-meta">
-                <span class="price">${formatPrice(rel.price)}</span>
+                <span class="price">${escapeHtml(formatPrice(rel.price))}</span>
                 <span class="rating">★ ${Number(rel.rating || 5).toFixed(1)}</span>
               </div>
               <div class="card-actions">
-                <button class="btn-add" onclick="addToCart('${rel.id}')">${dict.addToCart}</button>
-                <button class="btn-view" onclick="navigateToProductPage('${rel.id}')">${dict.quickView}</button>
+                <button class="btn-add" onclick="addToCart('${rIdEsc}')">${escapeHtml(dict.addToCart)}</button>
+                <button class="btn-view" onclick="navigateToProductPage('${rIdEsc}')">${escapeHtml(dict.quickView)}</button>
               </div>
             </div>
           </article>
@@ -836,64 +690,6 @@ function renderProductPage(id) {
 function buyProductNow(id) {
   addToCart(id);
   openCheckoutModal();
-}
-
-function requireAdmin() {
-  if (!isAdmin) {
-    showToast(t().toastAdminOnly);
-    return false;
-  }
-  return true;
-}
-
-function toggleAdminMode() {
-  if (isAdmin) {
-    isAdmin = false;
-    editingProductId = null;
-    editingPayChannelId = null;
-    sessionStorage.removeItem('vs_admin_mode');
-    syncAdminUI();
-    showToast(t().toastAdminOut);
-    return;
-  }
-
-  const entered = prompt('Admin PIN:');
-  if (entered === null) return;
-
-  if (entered === ADMIN_PIN) {
-    isAdmin = true;
-    sessionStorage.setItem('vs_admin_mode', '1');
-    syncAdminUI();
-    showToast(t().toastAdminIn);
-  } else {
-    showToast(t().toastAdminWrongPin);
-  }
-}
-
-function syncAdminUI() {
-  const dict = t();
-  document.body.classList.toggle('admin-active', isAdmin);
-
-  const adminBtn = document.getElementById('adminToggleBtn');
-  const addBtn = document.getElementById('addProdBtn');
-  const addPayBtn = document.getElementById('addPayChannelBtn');
-  const clearBtn = document.getElementById('clearCustomProdBtn');
-
-  if (adminBtn) adminBtn.textContent = isAdmin ? dict.adminLogout : dict.adminLogin;
-  if (addBtn) addBtn.style.display = isAdmin ? 'inline-flex' : 'none';
-  if (addPayBtn) addPayBtn.style.display = isAdmin ? 'inline-flex' : 'none';
-  if (clearBtn) clearBtn.style.display = isAdmin ? 'inline-flex' : 'none';
-
-  if (!isAdmin) {
-    editingProductId = null;
-    editingPayChannelId = null;
-    closeAddProductModal();
-    closePayChannelModal();
-  }
-
-  renderAdminPaymentChannels();
-  renderProducts();
-  if (activeProductId) renderProductPage(activeProductId);
 }
 
 function getAllProducts() {
@@ -933,24 +729,6 @@ function copyContactValue(val) {
   }
 }
 
-async function syncPaymentChannelsToSheet() {
-  if (!GAS_ORDER_WEBHOOK_URL) return;
-  try {
-    await fetch(GAS_ORDER_WEBHOOK_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'save_payment_channels',
-        adminPin: ADMIN_PIN,
-        channels: state.paymentChannels
-      })
-    });
-  } catch (err) {
-    console.warn('Could not sync payment channels to sheet:', err);
-  }
-}
-
 async function fetchPaymentChannelsFromGoogleSheet() {
   if (!GAS_ORDER_WEBHOOK_URL) return;
   try {
@@ -959,7 +737,6 @@ async function fetchPaymentChannelsFromGoogleSheet() {
     if (data && data.status === 'ok' && Array.isArray(data.channels) && data.channels.length) {
       state.paymentChannels = data.channels;
       saveState();
-      renderAdminPaymentChannels();
       renderCheckoutPaymentDetails();
     }
   } catch (err) {
@@ -979,148 +756,22 @@ async function fetchPromoInfoFromGoogleSheet() {
 }
 
 async function syncAllFromGoogleSheet(notify = false) {
+  state.customProducts = JSON.parse(localStorage.getItem(CUSTOM_PRODUCTS_KEY) || '[]');
+  const storedCh = JSON.parse(localStorage.getItem(PAYMENT_CHANNELS_KEY) || 'null');
+  if (Array.isArray(storedCh) && storedCh.length) {
+    state.paymentChannels = storedCh;
+  }
+  renderProducts();
+  renderCart();
+  renderCheckoutPaymentDetails();
+  if (activeProductId) renderProductPage(activeProductId);
+
   await Promise.all([
     fetchProductsFromGoogleSheet(false),
     fetchPaymentChannelsFromGoogleSheet(),
     fetchPromoInfoFromGoogleSheet()
   ]);
   if (notify) showToast(t().toastSynced);
-}
-
-function renderAdminPaymentChannels() {
-  const dict = t();
-  const grid = document.getElementById('adminPayChannelGrid');
-  if (!grid) return;
-
-  if (!state.paymentChannels.length) {
-    grid.innerHTML = `<div class="empty" style="padding:20px;">${dict.noOrders}</div>`;
-    return;
-  }
-
-  grid.innerHTML = state.paymentChannels
-    .map((ch) => {
-      const isWallet = ch.type === 'wallet';
-      const badgeLabel = isWallet ? dict.optPayTypeWallet : dict.optPayTypeQr;
-      const qrSrc = normalizeMediaUrl(ch.qrUrl, '');
-      const rawEsc = String(ch.qrUrl || '').replace(/'/g, "\\'");
-      return `
-        <div class="pay-channel-card">
-          <div class="pay-channel-top">
-            <div>
-              <span class="pay-type-pill ${isWallet ? 'wallet' : ''}">${badgeLabel}</span>
-              <div class="pay-channel-title">${ch.name}</div>
-            </div>
-          </div>
-          <div class="pay-channel-meta"><strong>${ch.account}</strong> • ${ch.holder || ''}</div>
-          ${ch.note ? `<div class="pay-channel-meta">${ch.note}</div>` : ''}
-          ${qrSrc ? `<img class="pay-channel-qr-preview" src="${qrSrc}" alt="${ch.name}" onerror="handleSmartImageError(this, '${rawEsc}')" />` : ''}
-          <div class="pay-channel-actions">
-            <button type="button" class="btn-admin-edit" onclick="editPayChannel('${ch.id}')">✏️ ${dict.editProdBtn}</button>
-            <button type="button" class="btn-admin-del" onclick="deletePayChannel('${ch.id}')">🗑 ${dict.delProdBtn}</button>
-          </div>
-        </div>
-      `;
-    })
-    .join('');
-}
-
-function openPayChannelModal() {
-  if (!requireAdmin()) return;
-  editingPayChannelId = null;
-  document.getElementById('payChannelModalTitle').textContent = t().payChannelAddTitle;
-  document.getElementById('payChannelForm').reset();
-  document.getElementById('payChannelType').value = 'qr';
-  document.getElementById('payChannelModalBackdrop').classList.add('open');
-}
-
-function closePayChannelModal() {
-  editingPayChannelId = null;
-  document.getElementById('payChannelModalBackdrop').classList.remove('open');
-}
-
-function editPayChannel(id) {
-  if (!requireAdmin()) return;
-  const target = state.paymentChannels.find((c) => c.id === id);
-  if (!target) return;
-
-  editingPayChannelId = id;
-  document.getElementById('payChannelModalTitle').textContent = t().payChannelEditTitle;
-  document.getElementById('payChannelType').value = target.type || 'qr';
-  document.getElementById('payChannelName').value = target.name || '';
-  document.getElementById('payChannelAccount').value = target.account || '';
-  document.getElementById('payChannelHolder').value = target.holder || '';
-  document.getElementById('payChannelQrUrl').value = target.qrUrl || '';
-  document.getElementById('payChannelQrFile').value = '';
-  document.getElementById('payChannelNote').value = target.note || '';
-  document.getElementById('payChannelModalBackdrop').classList.add('open');
-}
-
-async function deletePayChannel(id) {
-  if (!requireAdmin()) return;
-  state.paymentChannels = state.paymentChannels.filter((c) => c.id !== id);
-  if (selectedCheckoutChannelId === id) selectedCheckoutChannelId = null;
-  saveState();
-  renderAdminPaymentChannels();
-  renderCheckoutPaymentDetails();
-  showToast(t().toastPayDeleted);
-  await syncPaymentChannelsToSheet();
-}
-
-function handleQrFileUpload(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result === 'string') {
-      document.getElementById('payChannelQrUrl').value = reader.result;
-    }
-  };
-  reader.readAsDataURL(file);
-}
-
-async function submitPayChannel(e) {
-  e.preventDefault();
-  if (!requireAdmin()) return;
-
-  const type = document.getElementById('payChannelType').value;
-  const name = document.getElementById('payChannelName').value.trim();
-  const account = document.getElementById('payChannelAccount').value.trim();
-  const holder = document.getElementById('payChannelHolder').value.trim();
-  const qrUrl = document.getElementById('payChannelQrUrl').value.trim();
-  const note = document.getElementById('payChannelNote').value.trim();
-
-  if (editingPayChannelId) {
-    state.paymentChannels = state.paymentChannels.map((c) => {
-      if (c.id !== editingPayChannelId) return c;
-      return { ...c, type, name, account, holder, qrUrl, note };
-    });
-    saveState();
-    renderAdminPaymentChannels();
-    renderCheckoutPaymentDetails();
-    closePayChannelModal();
-    showToast(t().toastPayUpdated);
-    await syncPaymentChannelsToSheet();
-    return;
-  }
-
-  const newChannel = {
-    id: `pay-${Date.now()}`,
-    type,
-    name,
-    account,
-    holder,
-    qrUrl,
-    note
-  };
-
-  state.paymentChannels.unshift(newChannel);
-  selectedCheckoutChannelId = newChannel.id;
-  saveState();
-  renderAdminPaymentChannels();
-  renderCheckoutPaymentDetails();
-  closePayChannelModal();
-  showToast(t().toastPayAdded);
-  await syncPaymentChannelsToSheet();
 }
 
 function getFilteredChannelsForMethod(method) {
@@ -1155,7 +806,7 @@ function renderCheckoutPaymentDetails() {
   const channels = getFilteredChannelsForMethod(method);
   if (!channels.length) {
     box.style.display = 'block';
-    box.innerHTML = `<div class="payment-instruction-title">${dict.payBank} / ${dict.payWallet}</div><div class="pay-channel-meta">${dict.noOrders}</div>`;
+    box.innerHTML = `<div class="payment-instruction-title">${escapeHtml(dict.payBank)} / ${escapeHtml(dict.payWallet)}</div><div class="pay-channel-meta">${escapeHtml(dict.noOrders)}</div>`;
     return;
   }
 
@@ -1165,20 +816,20 @@ function renderCheckoutPaymentDetails() {
 
   const activeCh = channels.find((c) => c.id === selectedCheckoutChannelId) || channels[0];
   const qrSrc = normalizeMediaUrl(activeCh.qrUrl, '');
-  const rawEsc = String(activeCh.qrUrl || '').replace(/'/g, "\\'");
+  const rawEsc = escapeJsAttr(activeCh.qrUrl || '');
 
   box.style.display = 'block';
   box.innerHTML = `
     <div class="payment-instruction-title">
-      ${method === 'BANK' ? '📲 ' + dict.payBank : '💳 ' + dict.payWallet}
+      ${method === 'BANK' ? '📲 ' + escapeHtml(dict.payBank) : '💳 ' + escapeHtml(dict.payWallet)}
     </div>
     <div class="channel-select-list">
       ${channels
         .map(
           (ch) => `
-            <button type="button" class="channel-option-btn ${ch.id === activeCh.id ? 'active' : ''}" onclick="selectCheckoutChannel('${ch.id}')">
-              <div style="font-weight:700;word-break:break-word;">${ch.name}</div>
-              <div style="color:var(--muted);word-break:break-word;">${ch.account}</div>
+            <button type="button" class="channel-option-btn ${ch.id === activeCh.id ? 'active' : ''}" onclick="selectCheckoutChannel('${escapeJsAttr(ch.id)}')">
+              <div style="font-weight:700;word-break:break-word;">${escapeHtml(ch.name)}</div>
+              <div style="color:var(--muted);word-break:break-word;">${escapeHtml(ch.account)}</div>
             </button>
           `
         )
@@ -1187,25 +838,25 @@ function renderCheckoutPaymentDetails() {
     <div class="channel-detail-card">
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div>
-          <div style="font-weight:800;font-size:14px;word-break:break-word;">${activeCh.name}</div>
-          <div style="font-size:13px;font-weight:700;color:var(--text);word-break:break-word;">${activeCh.account}</div>
-          <div style="font-size:12.5px;color:var(--muted);word-break:break-word;">${activeCh.holder || ''}</div>
+          <div style="font-weight:800;font-size:14px;word-break:break-word;">${escapeHtml(activeCh.name)}</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);word-break:break-word;">${escapeHtml(activeCh.account)}</div>
+          <div style="font-size:12.5px;color:var(--muted);word-break:break-word;">${escapeHtml(activeCh.holder || '')}</div>
         </div>
         <div>
-          <button type="button" class="btn-copy" onclick="copyContactValue('${activeCh.account}')">Copy ${activeCh.account}</button>
+          <button type="button" class="btn-copy" onclick="copyContactValue('${escapeJsAttr(activeCh.account)}')">Copy ${escapeHtml(activeCh.account)}</button>
         </div>
       </div>
       ${
         qrSrc
           ? `
             <div class="qr-display-wrap">
-              <img src="${qrSrc}" alt="${activeCh.name}" onerror="handleSmartImageError(this, '${rawEsc}')" />
-              <span style="font-size:11.5px;color:var(--muted);text-align:center;word-break:break-word;">QR Code — ${activeCh.name}</span>
+              <img src="${escapeHtml(qrSrc)}" alt="${escapeHtml(activeCh.name)}" onerror="handleSmartImageError(this, '${rawEsc}')" />
+              <span style="font-size:11.5px;color:var(--muted);text-align:center;word-break:break-word;">QR Code — ${escapeHtml(activeCh.name)}</span>
             </div>
           `
           : ''
       }
-      ${activeCh.note ? `<div style="font-size:12.5px;color:var(--muted);word-break:break-word;">${activeCh.note}</div>` : ''}
+      ${activeCh.note ? `<div style="font-size:12.5px;color:var(--muted);word-break:break-word;">${escapeHtml(activeCh.note)}</div>` : ''}
     </div>
   `;
 }
@@ -1238,20 +889,19 @@ function buildWhatsAppOrderUrl(order) {
     `ສ່ວນຫຼຸດ: -${formatPrice(order.discount)}`,
     `ຄ່າຈັດສົ່ງ: ${formatPrice(order.shipping || 0)}`,
     `*ຍອດຊຳລະທັງໝົດ: ${formatPrice(order.total)}*`
-  ].join('\n');
+  ].join('
+');
 
   return `https://wa.me/${STORE_WHATSAPP_DIGITS}?text=${encodeURIComponent(text)}`;
 }
 
 function applyTranslations() {
   const dict = t();
-  document.documentElement.lang = state.lang === 'lo' ? 'lo' : state.lang;
+  document.documentElement.lang = state.lang;
   document.getElementById('langSelect').value = state.lang;
   document.getElementById('topbarText').textContent = dict.topbar;
   document.getElementById('brandSub').textContent = dict.brandSub;
-  document.getElementById('adminToggleBtn').textContent = isAdmin ? dict.adminLogout : dict.adminLogin;
-  document.getElementById('addProdBtnLabel').textContent = dict.addProdBtn;
-  document.getElementById('addPayChannelBtnLabel').textContent = dict.addPayChannelBtn;
+  document.getElementById('adminPortalLink').textContent = dict.adminPortal;
   document.getElementById('syncProdBtnLabel').textContent = dict.syncProdBtn;
   document.getElementById('ordersBtnLabel').textContent = dict.ordersBtn;
   document.getElementById('cartBtnLabel').textContent = dict.cartBtn;
@@ -1277,38 +927,6 @@ function applyTranslations() {
   document.getElementById('shippingLabel').textContent = dict.shipping;
   document.getElementById('totalLabel').textContent = dict.total;
   document.getElementById('checkoutBtn').textContent = dict.checkoutBtn;
-  document.getElementById('addProdModalTitle').textContent = editingProductId
-    ? dict.editProdModalTitle
-    : dict.addProdModalTitle;
-  document.getElementById('lblProdName').textContent = dict.lblProdName;
-  document.getElementById('lblProdPrice').textContent = dict.lblProdPrice;
-  document.getElementById('lblProdCategory').textContent = dict.lblProdCategory;
-  document.getElementById('optCatElec').textContent = dict.cats.electronics;
-  document.getElementById('optCatAcc').textContent = dict.cats.accessories;
-  document.getElementById('optCatHome').textContent = dict.cats.home;
-  document.getElementById('lblProdBadge').textContent = dict.lblProdBadge;
-  document.getElementById('lblProdRating').textContent = dict.lblProdRating;
-  document.getElementById('lblProdImg').textContent = dict.lblProdImg;
-  document.getElementById('lblProdDesc').textContent = dict.lblProdDesc;
-  document.getElementById('saveProdBtn').textContent = dict.saveProdBtn;
-  document.getElementById('clearCustomProdBtn').textContent = dict.clearCustomProdBtn;
-
-  document.getElementById('adminPayPanelTitle').textContent = dict.adminPayPanelTitle;
-  document.getElementById('adminPayAddBtnLabel').textContent = dict.adminPayAddBtn;
-  document.getElementById('payChannelModalTitle').textContent = editingPayChannelId
-    ? dict.payChannelEditTitle
-    : dict.payChannelAddTitle;
-  document.getElementById('lblPayChannelType').textContent = dict.lblPayChannelType;
-  document.getElementById('optPayTypeQr').textContent = dict.optPayTypeQr;
-  document.getElementById('optPayTypeWallet').textContent = dict.optPayTypeWallet;
-  document.getElementById('lblPayChannelName').textContent = dict.lblPayChannelName;
-  document.getElementById('lblPayChannelAccount').textContent = dict.lblPayChannelAccount;
-  document.getElementById('lblPayChannelHolder').textContent = dict.lblPayChannelHolder;
-  document.getElementById('lblPayChannelQrUrl').textContent = dict.lblPayChannelQrUrl;
-  document.getElementById('lblPayChannelQrFile').textContent = dict.lblPayChannelQrFile;
-  document.getElementById('lblPayChannelNote').textContent = dict.lblPayChannelNote;
-  document.getElementById('savePayChannelBtn').textContent = dict.savePayChannelBtn;
-
   document.getElementById('checkoutTitle').textContent = dict.checkoutTitle;
   document.getElementById('lblName').textContent = dict.lblName;
   document.getElementById('lblPhone').textContent = dict.lblPhone;
@@ -1335,7 +953,6 @@ function applyTranslations() {
   renderCategories();
   renderProducts();
   if (activeProductId) renderProductPage(activeProductId);
-  renderAdminPaymentChannels();
   renderCheckoutPaymentDetails();
   renderCart();
   updateBadges();
@@ -1346,8 +963,8 @@ function renderCategories() {
   const container = document.getElementById('categoryList');
   container.innerHTML = Object.entries(cats)
     .map(([key, label]) => `
-      <button class="cat-btn ${state.category === key ? 'active' : ''}" onclick="selectCategory('${key}')">
-        ${label}
+      <button class="cat-btn ${state.category === key ? 'active' : ''}" onclick="selectCategory('${escapeJsAttr(key)}')">
+        ${escapeHtml(label)}
       </button>
     `)
     .join('');
@@ -1394,7 +1011,7 @@ function renderProducts() {
 
   const grid = document.getElementById('productGrid');
   if (!list.length) {
-    grid.innerHTML = `<div class="empty">${dict.emptyProducts}</div>`;
+    grid.innerHTML = `<div class="empty">${escapeHtml(dict.emptyProducts)}</div>`;
     return;
   }
 
@@ -1403,188 +1020,32 @@ function renderProducts() {
   grid.innerHTML = list
     .map((p) => {
       const txt = getProductText(p);
-      const isCustom = state.customProducts.some((c) => c.id === p.id);
       const imgUrl = normalizeMediaUrl(p.img, fallbackImg);
-      const rawEsc = String(p.img || '').replace(/'/g, "\\'");
+      const rawEsc = escapeJsAttr(p.img || '');
+      const idEsc = escapeJsAttr(p.id);
       return `
         <article class="card">
-          <div class="card-media" onclick="navigateToProductPage('${p.id}')">
-            <img src="${imgUrl}" alt="${txt.name}" loading="lazy" onerror="handleSmartImageError(this, '${rawEsc}', '${fallbackImg}')" />
-            ${p.badge ? `<span class="card-tag">${p.badge}</span>` : ''}
+          <div class="card-media" onclick="navigateToProductPage('${idEsc}')">
+            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(txt.name)}" loading="lazy" onerror="handleSmartImageError(this, '${rawEsc}', '${escapeJsAttr(fallbackImg)}')" />
+            ${p.badge ? `<span class="card-tag">${escapeHtml(p.badge)}</span>` : ''}
           </div>
           <div class="card-body">
-            <div class="card-cat">${dict.cats[p.category] || p.category}</div>
-            <h3 class="card-title" onclick="navigateToProductPage('${p.id}')">${txt.name}</h3>
-            <p class="card-desc">${txt.desc}</p>
+            <div class="card-cat">${escapeHtml(dict.cats[p.category] || p.category)}</div>
+            <h3 class="card-title" onclick="navigateToProductPage('${idEsc}')">${escapeHtml(txt.name)}</h3>
+            <p class="card-desc">${escapeHtml(txt.desc)}</p>
             <div class="card-meta">
-              <span class="price">${formatPrice(p.price)}</span>
+              <span class="price">${escapeHtml(formatPrice(p.price))}</span>
               <span class="rating">★ ${Number(p.rating || 5).toFixed(1)}</span>
             </div>
             <div class="card-actions">
-              <button class="btn-add" onclick="addToCart('${p.id}')">${dict.addToCart}</button>
-              <button class="btn-view" onclick="navigateToProductPage('${p.id}')">${dict.quickView}</button>
+              <button class="btn-add" onclick="addToCart('${idEsc}')">${escapeHtml(dict.addToCart)}</button>
+              <button class="btn-view" onclick="navigateToProductPage('${idEsc}')">${escapeHtml(dict.quickView)}</button>
             </div>
-            ${isCustom ? `
-              <div class="admin-card-actions">
-                <button class="btn-admin-edit" onclick="editCustomProduct('${p.id}')">✏️ ${dict.editProdBtn}</button>
-                <button class="btn-admin-del" onclick="deleteCustomProduct('${p.id}')">🗑 ${dict.delProdBtn}</button>
-              </div>
-            ` : ''}
           </div>
         </article>
       `;
     })
     .join('');
-}
-
-function openAddProductModal() {
-  if (!requireAdmin()) return;
-  editingProductId = null;
-  document.getElementById('addProdModalTitle').textContent = t().addProdModalTitle;
-  document.getElementById('addProductForm').reset();
-  document.getElementById('prodRating').value = '5';
-  document.getElementById('addProductModalBackdrop').classList.add('open');
-}
-
-function closeAddProductModal() {
-  editingProductId = null;
-  document.getElementById('addProductModalBackdrop').classList.remove('open');
-}
-
-function editCustomProduct(id) {
-  if (!requireAdmin()) return;
-  const target = state.customProducts.find((p) => p.id === id);
-  if (!target) return;
-  const txt = getProductText(target);
-  editingProductId = id;
-  document.getElementById('addProdModalTitle').textContent = t().editProdModalTitle;
-  document.getElementById('prodName').value = txt.name;
-  document.getElementById('prodPrice').value = target.price;
-  document.getElementById('prodCategory').value = target.category;
-  document.getElementById('prodBadge').value = target.badge || '';
-  document.getElementById('prodRating').value = String(target.rating ?? 5);
-  document.getElementById('prodImg').value = target.img || '';
-  document.getElementById('prodDesc').value = txt.desc;
-  document.getElementById('addProductModalBackdrop').classList.add('open');
-}
-
-function deleteCustomProduct(id) {
-  if (!requireAdmin()) return;
-  state.customProducts = state.customProducts.filter((p) => p.id !== id);
-  saveState();
-  renderProducts();
-  renderCart();
-  if (activeProductId === id) {
-    navigateToCatalog(false);
-  } else if (activeProductId) {
-    renderProductPage(activeProductId);
-  }
-  showToast(t().toastProdDeleted);
-}
-
-async function submitNewProduct(e) {
-  e.preventDefault();
-  if (!requireAdmin()) return;
-
-  const name = document.getElementById('prodName').value.trim();
-  const price = Number(document.getElementById('prodPrice').value || 0);
-  const category = document.getElementById('prodCategory').value;
-  const badge = (document.getElementById('prodBadge').value || 'NEW').trim();
-  const rating = Number(document.getElementById('prodRating').value || 5);
-  const rawImg = (document.getElementById('prodImg').value || '').trim();
-  const img =
-    normalizeMediaUrl(rawImg, 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80');
-  const desc = document.getElementById('prodDesc').value.trim();
-
-  if (editingProductId) {
-    const updatedId = editingProductId;
-    state.customProducts = state.customProducts.map((p) => {
-      if (p.id !== updatedId) return p;
-      return {
-        ...p,
-        category,
-        price,
-        rating,
-        badge,
-        img,
-        i18n: {
-          lo: { name, desc },
-          th: { name, desc },
-          vi: { name, desc },
-          en: { name, desc }
-        }
-      };
-    });
-    saveState();
-    renderProducts();
-    renderCart();
-    if (activeProductId === updatedId) renderProductPage(updatedId);
-    closeAddProductModal();
-    document.getElementById('addProductForm').reset();
-    showToast(t().toastProdUpdated);
-    return;
-  }
-
-  const newProd = {
-    id: `custom-${Date.now()}`,
-    category,
-    price,
-    rating,
-    badge,
-    img,
-    i18n: {
-      lo: { name, desc },
-      th: { name, desc },
-      vi: { name, desc },
-      en: { name, desc }
-    }
-  };
-
-  state.customProducts.unshift(newProd);
-  saveState();
-  renderProducts();
-  closeAddProductModal();
-  document.getElementById('addProductForm').reset();
-  showToast(t().toastProdAdded);
-
-  if (GAS_ORDER_WEBHOOK_URL) {
-    try {
-      await fetch(GAS_ORDER_WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'add_product',
-          adminPin: ADMIN_PIN,
-          product: {
-            id: newProd.id,
-            category: newProd.category,
-            price: newProd.price,
-            rating: newProd.rating,
-            badge: newProd.badge,
-            img: newProd.img,
-            name,
-            desc
-          }
-        })
-      });
-    } catch (err) {
-      console.warn('Could not sync new product to sheet:', err);
-    }
-  }
-}
-
-function clearCustomProducts() {
-  if (!requireAdmin()) return;
-  const wasCustomActive = state.customProducts.some((p) => p.id === activeProductId);
-  state.customProducts = [];
-  saveState();
-  renderProducts();
-  renderCart();
-  if (wasCustomActive) navigateToCatalog(false);
-  else if (activeProductId) renderProductPage(activeProductId);
-  closeAddProductModal();
-  showToast(t().toastProdCleared);
 }
 
 async function fetchProductsFromGoogleSheet(notify = false) {
@@ -1643,7 +1104,7 @@ function renderCart() {
   const fallbackImg = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
 
   if (!state.cart.length) {
-    container.innerHTML = `<div class="empty" style="padding:36px 12px;">${dict.emptyCart}</div>`;
+    container.innerHTML = `<div class="empty" style="padding:36px 12px;">${escapeHtml(dict.emptyCart)}</div>`;
   } else {
     container.innerHTML = state.cart
       .map((item) => {
@@ -1651,19 +1112,20 @@ function renderCart() {
         if (!p) return '';
         const txt = getProductText(p);
         const imgUrl = normalizeMediaUrl(p.img, fallbackImg);
+        const idEsc = escapeJsAttr(p.id);
         return `
           <div class="cart-item">
-            <img src="${imgUrl}" alt="${txt.name}" />
+            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(txt.name)}" />
             <div>
-              <div class="cart-item-title">${txt.name}</div>
-              <div class="cart-item-price">${formatPrice(p.price * item.qty)}</div>
+              <div class="cart-item-title">${escapeHtml(txt.name)}</div>
+              <div class="cart-item-price">${escapeHtml(formatPrice(p.price * item.qty))}</div>
               <div class="qty-box">
-                <button type="button" onclick="changeQty('${p.id}', -1)">−</button>
+                <button type="button" onclick="changeQty('${idEsc}', -1)">−</button>
                 <span>${item.qty}</span>
-                <button type="button" onclick="changeQty('${p.id}', 1)">+</button>
+                <button type="button" onclick="changeQty('${idEsc}', 1)">+</button>
               </div>
             </div>
-            <button class="btn-close" onclick="changeQty('${p.id}', -${item.qty})" aria-label="Remove item">🗑</button>
+            <button class="btn-close" onclick="changeQty('${idEsc}', -${item.qty})" aria-label="Remove item">🗑</button>
           </div>
         `;
       })
@@ -1766,109 +1228,116 @@ async function submitOrder(e) {
     return;
   }
 
-  const custName = document.getElementById('custName').value.trim();
-  const custPhone = document.getElementById('custPhone').value.trim();
-  const custGoogleEmail = document.getElementById('custGoogleEmail').value.trim();
-  const deviceId = getOrCreateDeviceId();
-  const clientIp = await getClientIpSafe();
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.disabled = true;
 
-  let { subtotal, discount, shipping, total } = computeTotals();
-  let appliedPromoCode = state.promoCode;
+  try {
+    const custName = document.getElementById('custName').value.trim();
+    const custPhone = document.getElementById('custPhone').value.trim();
+    const custGoogleEmail = document.getElementById('custGoogleEmail').value.trim();
+    const deviceId = getOrCreateDeviceId();
+    const clientIp = await getClientIpSafe();
 
-  if (appliedPromoCode === PROMO_CODE) {
-    const localBlocked = hasClaimedPromoInCurrentBatch({
-      name: custName,
-      phone: custPhone,
-      googleEmail: custGoogleEmail,
-      deviceId,
-      ip: clientIp
+    let { subtotal, discount, shipping, total } = computeTotals();
+    let appliedPromoCode = state.promoCode;
+
+    if (appliedPromoCode === PROMO_CODE) {
+      const localBlocked = hasClaimedPromoInCurrentBatch({
+        name: custName,
+        phone: custPhone,
+        googleEmail: custGoogleEmail,
+        deviceId,
+        ip: clientIp
+      });
+
+      const serverCheck = localBlocked
+        ? { eligible: false }
+        : await checkPromoClaimOnServer({
+            name: custName,
+            phone: custPhone,
+            googleEmail: custGoogleEmail,
+            deviceId,
+            ip: clientIp
+          });
+
+      if (!serverCheck.eligible) {
+        discount = 0;
+        total = Math.max(0, subtotal - discount + shipping);
+        appliedPromoCode = '';
+        showToast(t().toastPromoAlreadyUsed);
+      } else {
+        recordLocalPromoClaim({
+          campaignId: ACTIVE_PROMO_CAMPAIGN_ID,
+          normName: normalizeNameKey(custName),
+          normPhone: normalizePhoneKey(custPhone),
+          normEmail: normalizeEmailKey(custGoogleEmail),
+          deviceId,
+          ip: clientIp,
+          claimedAt: new Date().toISOString()
+        });
+      }
+    }
+
+    const catalog = getAllProducts();
+    const items = state.cart.map((item) => {
+      const p = catalog.find((prod) => prod.id === item.id);
+      const txt = p ? getProductText(p) : { name: item.id };
+      return {
+        id: item.id,
+        name: txt.name,
+        qty: item.qty,
+        price: p ? p.price : 0
+      };
     });
 
-    const serverCheck = localBlocked
-      ? { eligible: false }
-      : await checkPromoClaimOnServer({
-          name: custName,
-          phone: custPhone,
-          googleEmail: custGoogleEmail,
-          deviceId,
-          ip: clientIp
-        });
+    const paymentMethod = document.getElementById('custPayment').value;
+    const courier = document.getElementById('custCourier').value;
+    const channels = getFilteredChannelsForMethod(paymentMethod);
+    const activeChannel = channels.find((c) => c.id === selectedCheckoutChannelId) || channels[0];
 
-    if (!serverCheck.eligible) {
-      discount = 0;
-      total = Math.max(0, subtotal - discount + shipping);
-      appliedPromoCode = '';
-      showToast(t().toastPromoAlreadyUsed);
-    } else {
-      recordLocalPromoClaim({
-        campaignId: ACTIVE_PROMO_CAMPAIGN_ID,
-        normName: normalizeNameKey(custName),
-        normPhone: normalizePhoneKey(custPhone),
-        normEmail: normalizeEmailKey(custGoogleEmail),
+    const order = {
+      id: `ORD-${Date.now().toString().slice(-6)}`,
+      createdAt: new Date().toLocaleString(),
+      currency: 'LAK',
+      campaignId: ACTIVE_PROMO_CAMPAIGN_ID,
+      promoCode: appliedPromoCode,
+      promoMeta: {
         deviceId,
-        ip: clientIp,
-        claimedAt: new Date().toISOString()
-      });
-    }
-  }
-
-  const catalog = getAllProducts();
-  const items = state.cart.map((item) => {
-    const p = catalog.find((prod) => prod.id === item.id);
-    const txt = p ? getProductText(p) : { name: item.id };
-    return {
-      id: item.id,
-      name: txt.name,
-      qty: item.qty,
-      price: p ? p.price : 0
+        googleEmail: custGoogleEmail,
+        ip: clientIp
+      },
+      customer: {
+        name: custName,
+        phone: custPhone,
+        googleEmail: custGoogleEmail,
+        courier,
+        address: document.getElementById('custAddress').value.trim(),
+        paymentMethod,
+        paymentChannel: paymentMethod !== 'COD' && activeChannel ? `${activeChannel.name} (${activeChannel.account})` : ''
+      },
+      items,
+      subtotal,
+      discount,
+      shipping,
+      total,
+      status: 'NEW'
     };
-  });
 
-  const paymentMethod = document.getElementById('custPayment').value;
-  const courier = document.getElementById('custCourier').value;
-  const channels = getFilteredChannelsForMethod(paymentMethod);
-  const activeChannel = channels.find((c) => c.id === selectedCheckoutChannelId) || channels[0];
+    state.orders.unshift(order);
+    state.cart = [];
+    state.promoCode = '';
+    saveState();
+    renderCart();
+    updateBadges();
+    closeCheckoutModal();
+    document.getElementById('checkoutForm').reset();
 
-  const order = {
-    id: `ORD-${Date.now().toString().slice(-6)}`,
-    createdAt: new Date().toLocaleString(),
-    currency: 'LAK',
-    campaignId: ACTIVE_PROMO_CAMPAIGN_ID,
-    promoCode: appliedPromoCode,
-    promoMeta: {
-      deviceId,
-      googleEmail: custGoogleEmail,
-      ip: clientIp
-    },
-    customer: {
-      name: custName,
-      phone: custPhone,
-      googleEmail: custGoogleEmail,
-      courier,
-      address: document.getElementById('custAddress').value.trim(),
-      paymentMethod,
-      paymentChannel: paymentMethod !== 'COD' && activeChannel ? `${activeChannel.name} (${activeChannel.account})` : ''
-    },
-    items,
-    subtotal,
-    discount,
-    shipping,
-    total,
-    status: 'NEW'
-  };
-
-  state.orders.unshift(order);
-  state.cart = [];
-  state.promoCode = '';
-  saveState();
-  renderCart();
-  updateBadges();
-  closeCheckoutModal();
-  document.getElementById('checkoutForm').reset();
-
-  await dispatchOrderToWebhook(order);
-  showToast(t().toastOrderOk);
-  openOrdersModal();
+    await dispatchOrderToWebhook(order);
+    showToast(t().toastOrderOk);
+    openOrdersModal();
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 }
 
 async function cancelCustomerOrder(orderId) {
@@ -1909,34 +1378,35 @@ function openOrdersModal() {
   const dict = t();
   const container = document.getElementById('ordersListContainer');
   if (!state.orders.length) {
-    container.innerHTML = `<div class="empty" style="padding:32px 12px;">${dict.noOrders}</div>`;
+    container.innerHTML = `<div class="empty" style="padding:32px 12px;">${escapeHtml(dict.noOrders)}</div>`;
   } else {
     container.innerHTML = state.orders
       .map((ord) => {
         const waUrl = buildWhatsAppOrderUrl(ord);
+        const ordIdEsc = escapeJsAttr(ord.id);
         return `
           <div class="order-card">
             <div class="order-top">
-              <strong>${ord.id}</strong>
-              <span class="status-pill">${ord.status || 'NEW'}</span>
+              <strong>${escapeHtml(ord.id)}</strong>
+              <span class="status-pill">${escapeHtml(ord.status || 'NEW')}</span>
             </div>
-            <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">${ord.createdAt} • ${ord.customer.name} (${ord.customer.phone})</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">${escapeHtml(ord.createdAt)} • ${escapeHtml(ord.customer.name)} (${escapeHtml(ord.customer.phone)})</div>
             <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
-              ${dict.lblCourier}: <strong>${ord.customer.courier || '-'}</strong> • ${ord.customer.paymentMethod}${ord.customer.paymentChannel ? ' (' + ord.customer.paymentChannel + ')' : ''}
+              ${escapeHtml(dict.lblCourier)}: <strong>${escapeHtml(ord.customer.courier || '-')}</strong> • ${escapeHtml(ord.customer.paymentMethod)}${ord.customer.paymentChannel ? ' (' + escapeHtml(ord.customer.paymentChannel) + ')' : ''}
             </div>
             <div style="font-size:13px;margin-bottom:8px;">
-              ${ord.items.map((i) => `<div>• ${i.qty}x ${i.name} — ${formatPrice(i.price * i.qty)}</div>`).join('')}
+              ${ord.items.map((i) => `<div>• ${Number(i.qty)}x ${escapeHtml(i.name)} — ${escapeHtml(formatPrice(i.price * i.qty))}</div>`).join('')}
             </div>
             <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
-              <span>${dict.total}</span>
-              <span>${formatPrice(ord.total)}</span>
+              <span>${escapeHtml(dict.total)}</span>
+              <span>${escapeHtml(formatPrice(ord.total))}</span>
             </div>
-            <a class="wa-link-btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">
+            <a class="wa-link-btn" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">
               <span>💬</span>
-              <span>${dict.sendWhatsAppBtn}</span>
+              <span>${escapeHtml(dict.sendWhatsAppBtn)}</span>
             </a>
-            <button type="button" class="btn-cancel-order" onclick="cancelCustomerOrder('${ord.id}')">
-              🗑 ${dict.cancelOrderBtn}
+            <button type="button" class="btn-cancel-order" onclick="cancelCustomerOrder('${ordIdEsc}')">
+              🗑 ${escapeHtml(dict.cancelOrderBtn)}
             </button>
           </div>
         `;
@@ -1964,12 +1434,10 @@ document.getElementById('langSelect').addEventListener('change', (e) => {
   state.lang = e.target.value;
   saveState();
   applyTranslations();
-  syncAdminUI();
 });
 
 window.addEventListener('hashchange', syncRouteView);
 
 applyTranslations();
-syncAdminUI();
 syncRouteView();
 syncAllFromGoogleSheet(false);
