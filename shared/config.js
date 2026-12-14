@@ -1,6 +1,6 @@
 export const APP_CONFIG = {
   GAS_WEBHOOK_URL:
-    'https://script.google.com/macros/s/AKfycbyM-7EnVvsVj6tBpo4Kcc__bZ7kLlVfEKKov7lW4gzWl6fXcFxzoqwpFZ3OT47cjSrQ/exec',
+    'https://script.google.com/macros/s/AKfycbya4yV8nND20UkjfgJp_JnbLhvqSOSOqMaUFYD2iVBbGuFFe-yNn_gvYYw1iAmDl9zijw/exec',
   STORE_WHATSAPP_DIGITS: '8562096944959',
   STORE_CONTACT: {
     ownerName: 'Von Dl',
