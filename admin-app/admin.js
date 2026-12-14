@@ -2,12 +2,14 @@ const API_BASE_URL = "https://vong-store.saisathomevongvilay.workers.dev";
 const TOKEN_STORAGE_KEY = "vongvilay_admin_token";
 const MARKUP_RATE = 0.6; // ເກັງກຳໄລ 60% ຈາກຕົ້ນທຶນ (x 1.60)
 const ROUND_STEP = 1000; // ປັດເສດຂຶ້ນເປັນຫຼັກ 1,000 ກີບ
+const DEFAULT_CATEGORIES = ["electronics", "accessories", "home"];
 
 const state = {
   token: sessionStorage.getItem(TOKEN_STORAGE_KEY) || "",
   products: [],
   channels: [],
   orders: [],
+  categories: [...DEFAULT_CATEGORIES],
   fxRatesToLak: {
     LAK: 1,
     USD: 21500,
@@ -34,11 +36,19 @@ const tabPanels = {
   orders: document.getElementById("tab-orders"),
 };
 
-// Product Form & FX + 60% Markup Elements
+// Product Form, Category, Stars & FX + 60% Markup Elements
 const productForm = document.getElementById("productForm");
 const prodIdEl = document.getElementById("prodId");
 const prodNameEl = document.getElementById("prodName");
 const prodCategoryEl = document.getElementById("prodCategory");
+const newCategoryInputEl = document.getElementById("newCategoryInput");
+const addCategoryBtn = document.getElementById("addCategoryBtn");
+
+const starButtonsEl = document.getElementById("starButtons");
+const starBtnList = document.querySelectorAll(".star-btn");
+const prodRatingInputEl = document.getElementById("prodRatingInput");
+const prodRatingLabelEl = document.getElementById("prodRatingLabel");
+
 const prodPriceEl = document.getElementById("prodPrice");
 const prodFxInputEl = document.getElementById("prodFxInput");
 const prodFxCurrencyEl = document.getElementById("prodFxCurrency");
@@ -101,6 +111,49 @@ function applyMarkup60(costLak) {
   const sellingPrice = roundUpLak(cleanCost * (1 + MARKUP_RATE));
   const profitLak = Math.max(0, sellingPrice - cleanCost);
   return { costLak: cleanCost, sellingPrice, profitLak };
+}
+
+function clampRating(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) return 5;
+  const clamped = Math.min(5, Math.max(1, num));
+  return Math.round(clamped * 2) / 2;
+}
+
+function setRatingValue(val) {
+  const rating = clampRating(val);
+  prodRatingInputEl.value = rating;
+  prodRatingLabelEl.textContent = `${rating.toFixed(1)} / 5`;
+
+  const roundedStars = Math.round(rating);
+  starBtnList.forEach((btn) => {
+    const starNum = Number(btn.dataset.star);
+    btn.classList.toggle("active", starNum <= roundedStars);
+  });
+}
+
+function renderStarsText(ratingVal) {
+  const rating = clampRating(ratingVal);
+  const full = Math.round(rating);
+  return `${"★".repeat(full)}${"☆".repeat(5 - full)} (${rating.toFixed(1)})`;
+}
+
+function syncCategories(selectedValue = "") {
+  const merged = new Set(DEFAULT_CATEGORIES);
+  state.categories.forEach((c) => c && merged.add(String(c).trim()));
+  state.products.forEach((p) => p.category && merged.add(String(p.category).trim()));
+  if (selectedValue) merged.add(String(selectedValue).trim());
+
+  state.categories = Array.from(merged);
+  const current = selectedValue || prodCategoryEl.value || "electronics";
+
+  prodCategoryEl.innerHTML = state.categories
+    .map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+    .join("");
+
+  if (state.categories.includes(current)) {
+    prodCategoryEl.value = current;
+  }
 }
 
 function normalizeImageUrl(url = "") {
@@ -197,7 +250,7 @@ function convertForeignToLak(withMarkup = prodAutoMarkup60El.checked) {
   }
 }
 
-// ກົດປຸ່ມ "+60% ກຳໄລ" ຈາກລາຄາປັດຈຸບັນ ຫຼື ຕົ້ນທຶນທີ່ແປງໄວ້
+// ກົດປຸ່ມ "+60% ກຳໄລ"
 function handleManualMarkup60() {
   const currentVal = Number(prodPriceEl.value || 0);
   const baseCost = state.lastCostLak > 0 && currentVal === state.lastCostLak
@@ -271,6 +324,7 @@ async function loadAllData() {
     state.channels = Array.isArray(channelsRes) ? channelsRes : channelsRes.channels || channelsRes.data || [];
     state.orders = Array.isArray(ordersRes) ? ordersRes : ordersRes.orders || ordersRes.data || [];
 
+    syncCategories();
     renderProducts();
     renderChannels();
     renderOrders();
@@ -294,6 +348,7 @@ function renderProducts() {
     .map((prod) => {
       const id = prod.id ?? prod._id ?? "";
       const imgSrc = normalizeImageUrl(prod.img || prod.image || "");
+      const stars = renderStarsText(prod.rating ?? prod.stars ?? 5);
       return `
         <div class="item-card">
           ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(prod.name || "")}" class="item-thumb" />` : ""}
@@ -301,7 +356,10 @@ function renderProducts() {
             <strong>${escapeHtml(prod.name || "")}</strong>
             ${prod.badge ? `<span class="brand-badge">${escapeHtml(prod.badge)}</span>` : ""}
           </div>
-          <div style="font-size:12px;color:var(--muted);">ໝວດໝູ່: ${escapeHtml(prod.category || "-")}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+            <span>ໝວດໝູ່: ${escapeHtml(prod.category || "-")}</span>
+            <span class="star-display">${escapeHtml(stars)}</span>
+          </div>
           <div style="font-size:15px;font-weight:800;color:var(--accent);">${formatLak(prod.price)}</div>
           ${prod.desc ? `<p style="font-size:12.5px;color:var(--muted);">${escapeHtml(prod.desc)}</p>` : ""}
           <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;">
@@ -373,12 +431,37 @@ function renderOrders() {
 function resetProductForm() {
   prodIdEl.value = "";
   productForm.reset();
+  syncCategories("electronics");
+  setRatingValue(5);
   prodAutoMarkup60El.checked = true;
   state.lastCostLak = 0;
   prodFxHintEl.textContent = 'ປ້ອນເງິນຕ່າງປະເທດແລ້ວກົດ "ແປງເປັນ LAK" ເພື່ອຄິດໄລ່ຕົ້ນທຶນ + ກຳໄລ 60%';
 }
 
-// Event Listeners
+// Category & Star Events
+addCategoryBtn.addEventListener("click", () => {
+  const newCat = newCategoryInputEl.value.trim();
+  if (!newCat) {
+    showToast("ກະລຸນາພິມຊື່ໝວດໝູ່ໃໝ່ກ່ອນ");
+    return;
+  }
+  syncCategories(newCat);
+  prodCategoryEl.value = newCat;
+  newCategoryInputEl.value = "";
+  showToast(`ເພີ່ມໝວດໝູ່ "${newCat}" ແລ້ວ`);
+});
+
+starButtonsEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-star]");
+  if (!btn) return;
+  setRatingValue(btn.dataset.star);
+});
+
+prodRatingInputEl.addEventListener("input", () => {
+  setRatingValue(prodRatingInputEl.value);
+});
+
+// Auth & Navigation Events
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const token = adminTokenInput.value.trim();
@@ -409,6 +492,7 @@ tabButtons.forEach((btn) => {
   });
 });
 
+// FX & 60% Markup Events
 prodFxApplyBtn.addEventListener("click", () => convertForeignToLak(prodAutoMarkup60El.checked));
 prodMarkup60Btn.addEventListener("click", handleManualMarkup60);
 
@@ -421,11 +505,15 @@ prodPriceEl.addEventListener("input", () => {
   }
 });
 
+// Product CRUD Events
 productForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const rating = clampRating(prodRatingInputEl.value);
   const payload = {
     name: prodNameEl.value.trim(),
     category: prodCategoryEl.value,
+    rating,
+    stars: rating,
     price: Number(prodPriceEl.value || 0),
     costLak: state.lastCostLak || undefined,
     markupPercent: 60,
@@ -467,7 +555,9 @@ adminProductsListEl.addEventListener("click", async (e) => {
     if (!prod) return;
     prodIdEl.value = editId;
     prodNameEl.value = prod.name || "";
+    syncCategories(prod.category || "electronics");
     prodCategoryEl.value = prod.category || "electronics";
+    setRatingValue(prod.rating ?? prod.stars ?? 5);
     prodPriceEl.value = prod.price || 0;
     state.lastCostLak = Number(prod.costLak || 0);
     prodBadgeEl.value = prod.badge || "";
@@ -487,6 +577,7 @@ adminProductsListEl.addEventListener("click", async (e) => {
   }
 });
 
+// Channels Events
 channelForm.addEventListener("submit", (e) => {
   e.preventDefault();
   state.channels.push({
@@ -521,6 +612,7 @@ saveAllChannelsBtn.addEventListener("click", async () => {
   }
 });
 
+// Orders Events
 adminOrdersListEl.addEventListener("change", async (e) => {
   const select = e.target.closest("[data-order-status]");
   if (!select) return;
@@ -557,6 +649,8 @@ fxCurrencySelectEl.addEventListener("change", renderFxModal);
 
 // Init
 (async function init() {
+  syncCategories();
+  setRatingValue(5);
   await fetchRealtimeFxRates(false);
   if (state.token) {
     setAuthState(true, state.token);
