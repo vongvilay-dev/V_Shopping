@@ -1,8 +1,9 @@
-import { APP_CONFIG } from '../shared/config.js';
-import { StoreAPI } from '../shared/store-api.js';
-import { escapeHtml, normalizeMediaUrl } from '../shared/media-utils.js';
+import { APP_CONFIG } from './shared/config.js';
+import { StoreAPI } from './shared/store-api.js';
+import { escapeHtml, normalizeMediaUrl } from './shared/media-utils.js';
 
 const { STORAGE_KEYS } = APP_CONFIG;
+
 
 const adminState = {
   token: sessionStorage.getItem(STORAGE_KEYS.ADMIN_TOKEN) || '',
