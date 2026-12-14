@@ -7,12 +7,22 @@ import {
   handleSmartImageError
 } from './shared/media-utils.js';
 
-
 const { STORAGE_KEYS, PROMO, STORE_WHATSAPP_DIGITS, STORE_CONTACT } = APP_CONFIG;
 
 let ACTIVE_PROMO_CAMPAIGN_ID = PROMO.DEFAULT_CAMPAIGN_ID;
 const PROMO_CODE = PROMO.CODE;
 const PROMO_DISCOUNT_RATE = PROMO.DISCOUNT_RATE;
+
+const FX_CACHE_KEY = 'vongvilay_store_fx_lak_v1';
+const FX_TTL_MS = 10 * 60 * 1000;
+const FX_TARGETS = ['USD', 'THB', 'CNY', 'VND'];
+
+const FALLBACK_LAK_RATES = {
+  USD: 21500,
+  THB: 620,
+  CNY: 2980,
+  VND: 0.85
+};
 
 let selectedCheckoutChannelId = null;
 let activeProductId = null;
@@ -368,6 +378,97 @@ const state = {
   paymentChannels: Array.isArray(storedChannels) && storedChannels.length ? storedChannels : [...DEFAULT_PAYMENT_CHANNELS]
 };
 
+const fxState = {
+  ratesToLak: { ...FALLBACK_LAK_RATES },
+  loaded: false
+};
+
+function formatPrice(amount) {
+  return `${Number(amount || 0).toLocaleString('en-US')} ₭`;
+}
+
+function formatEquivalentPrices(lakAmount) {
+  const num = Number(lakAmount || 0);
+  if (!Number.isFinite(num) || num <= 0) return '';
+
+  const parts = FX_TARGETS.map((code) => {
+    const rate = Number(fxState.ratesToLak[code] || FALLBACK_LAK_RATES[code] || 0);
+    if (rate <= 0) return null;
+    const converted = num / rate;
+    const formatted = converted < 1
+      ? converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
+      : converted.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    return `≈ ${formatted} ${code}`;
+  }).filter(Boolean);
+
+  return parts.join(' • ');
+}
+
+function renderAllFxEquivalents() {
+  renderProducts();
+  if (activeProductId) renderProductPage(activeProductId);
+  renderCart();
+  const checkoutModal = document.getElementById('checkoutModalBackdrop');
+  if (checkoutModal && checkoutModal.classList.contains('open')) {
+    const { total } = computeTotals();
+    updateCheckoutTotalDisplay(total);
+  }
+}
+
+function updateCheckoutTotalDisplay(total) {
+  const el = document.getElementById('checkoutTotalVal');
+  if (!el) return;
+  const equiv = formatEquivalentPrices(total);
+  el.innerHTML = `
+    <div>${escapeHtml(formatPrice(total))}</div>
+    ${equiv ? `<div class="fx-equiv" style="text-align:right;">${escapeHtml(equiv)}</div>` : ''}
+  `;
+}
+
+async function fetchRealtimeLakRates(forceRefresh = false) {
+  if (!forceRefresh) {
+    try {
+      const cachedRaw = sessionStorage.getItem(FX_CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (Date.now() - cached.savedAt < FX_TTL_MS && cached.ratesToLak) {
+          fxState.ratesToLak = cached.ratesToLak;
+          fxState.loaded = true;
+          renderAllFxEquivalents();
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/LAK');
+    const data = await res.json();
+
+    if (data?.result === 'success' && data?.rates) {
+      const nextRates = {};
+      for (const code of FX_TARGETS) {
+        const lakPerUnit = Number(data.rates[code]);
+        nextRates[code] = lakPerUnit > 0 ? 1 / lakPerUnit : FALLBACK_LAK_RATES[code];
+      }
+
+      fxState.ratesToLak = nextRates;
+      fxState.loaded = true;
+      sessionStorage.setItem(FX_CACHE_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        ratesToLak: nextRates
+      }));
+      renderAllFxEquivalents();
+      return;
+    }
+    throw new Error('Invalid FX response');
+  } catch (_) {
+    fxState.ratesToLak = { ...FALLBACK_LAK_RATES };
+    fxState.loaded = true;
+    renderAllFxEquivalents();
+  }
+}
+
 function getOrCreateDeviceId() {
   let id = localStorage.getItem(STORAGE_KEYS.DEVICE_ID);
   if (!id) {
@@ -535,6 +636,7 @@ function renderProductPage(id) {
   const imgUrl = normalizeMediaUrl(p.img, fallbackImg);
   const rawEsc = escapeJsAttr(p.img || '');
   const idEsc = escapeJsAttr(p.id);
+  const equiv = formatEquivalentPrices(p.price);
 
   breadcrumb.textContent = `${dict.cats.all} / ${catLabel} / ${txt.name}`;
 
@@ -548,7 +650,10 @@ function renderProductPage(id) {
         <div class="detail-cat">${escapeHtml(catLabel)}</div>
         <h1 class="detail-title">${escapeHtml(txt.name)}</h1>
         <div class="detail-meta-row">
-          <span class="detail-price">${escapeHtml(formatPrice(p.price))}</span>
+          <div>
+            <span class="detail-price">${escapeHtml(formatPrice(p.price))}</span>
+            ${equiv ? `<div class="fx-equiv">${escapeHtml(equiv)}</div>` : ''}
+          </div>
           <span class="rating" style="font-size:14px;">★ ${Number(p.rating || 5).toFixed(1)}</span>
         </div>
         <p class="detail-desc">${escapeHtml(txt.desc)}</p>
@@ -587,6 +692,7 @@ function renderProductPage(id) {
         const rImg = normalizeMediaUrl(rel.img, fallbackImg);
         const rRawEsc = escapeJsAttr(rel.img || '');
         const rIdEsc = escapeJsAttr(rel.id);
+        const rEquiv = formatEquivalentPrices(rel.price);
         return `
           <article class="card">
             <div class="card-media" onclick="navigateToProductPage('${rIdEsc}')">
@@ -598,7 +704,10 @@ function renderProductPage(id) {
               <h3 class="card-title" onclick="navigateToProductPage('${rIdEsc}')">${escapeHtml(rTxt.name)}</h3>
               <p class="card-desc">${escapeHtml(rTxt.desc)}</p>
               <div class="card-meta">
-                <span class="price">${escapeHtml(formatPrice(rel.price))}</span>
+                <div>
+                  <span class="price">${escapeHtml(formatPrice(rel.price))}</span>
+                  ${rEquiv ? `<div class="fx-equiv">${escapeHtml(rEquiv)}</div>` : ''}
+                </div>
                 <span class="rating">★ ${Number(rel.rating || 5).toFixed(1)}</span>
               </div>
               <div class="card-actions">
@@ -622,10 +731,6 @@ function buyProductNow(id) {
 
 function getAllProducts() {
   return [...state.customProducts, ...state.remoteProducts, ...PRODUCTS];
-}
-
-function formatPrice(amount) {
-  return `${Number(amount || 0).toLocaleString('en-US')} ₭`;
 }
 
 function t() {
@@ -657,7 +762,6 @@ function copyContactValue(val) {
   }
 }
 
-
 async function fetchPromoInfoFromGoogleSheet() {
   try {
     const info = await StoreAPI.getPromoInfo();
@@ -681,7 +785,8 @@ async function syncAllFromGoogleSheet(notify = false) {
   await Promise.all([
     fetchProductsFromGoogleSheet(false),
     fetchPaymentChannelsFromGoogleSheet(),
-    fetchPromoInfoFromGoogleSheet()
+    fetchPromoInfoFromGoogleSheet(),
+    fetchRealtimeLakRates(notify)
   ]);
   if (notify) showToast(t().toastSynced);
 }
@@ -934,6 +1039,7 @@ function renderProducts() {
       const imgUrl = normalizeMediaUrl(p.img, fallbackImg);
       const rawEsc = escapeJsAttr(p.img || '');
       const idEsc = escapeJsAttr(p.id);
+      const equiv = formatEquivalentPrices(p.price);
       return `
         <article class="card">
           <div class="card-media" onclick="navigateToProductPage('${idEsc}')">
@@ -945,7 +1051,10 @@ function renderProducts() {
             <h3 class="card-title" onclick="navigateToProductPage('${idEsc}')">${escapeHtml(txt.name)}</h3>
             <p class="card-desc">${escapeHtml(txt.desc)}</p>
             <div class="card-meta">
-              <span class="price">${escapeHtml(formatPrice(p.price))}</span>
+              <div>
+                <span class="price">${escapeHtml(formatPrice(p.price))}</span>
+                ${equiv ? `<div class="fx-equiv">${escapeHtml(equiv)}</div>` : ''}
+              </div>
               <span class="rating">★ ${Number(p.rating || 5).toFixed(1)}</span>
             </div>
             <div class="card-actions">
@@ -988,7 +1097,6 @@ async function fetchPaymentChannelsFromGoogleSheet() {
     console.warn('Could not fetch payment channels from Google Sheets:', err);
   }
 }
-
 
 function addToCart(id) {
   const existing = state.cart.find((item) => item.id === id);
@@ -1038,13 +1146,16 @@ function renderCart() {
         const txt = getProductText(p);
         const imgUrl = normalizeMediaUrl(p.img, fallbackImg);
         const idEsc = escapeJsAttr(p.id);
+        const lineLak = p.price * item.qty;
+        const lineEquiv = formatEquivalentPrices(lineLak);
         return `
           <div class="cart-item">
             <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(txt.name)}" />
             <div>
               <div class="cart-item-title">${escapeHtml(txt.name)}</div>
-              <div class="cart-item-price">${escapeHtml(formatPrice(p.price * item.qty))}</div>
-              <div class="qty-box">
+              <div class="cart-item-price">${escapeHtml(formatPrice(lineLak))}</div>
+              ${lineEquiv ? `<div class="fx-equiv">${escapeHtml(lineEquiv)}</div>` : ''}
+              <div class="qty-box" style="margin-top:6px;">
                 <button type="button" onclick="changeQty('${idEsc}', -1)">−</button>
                 <span>${item.qty}</span>
                 <button type="button" onclick="changeQty('${idEsc}', 1)">+</button>
@@ -1058,10 +1169,14 @@ function renderCart() {
   }
 
   const { subtotal, discount, shipping, total } = computeTotals();
+  const totalEquiv = formatEquivalentPrices(total);
   document.getElementById('subtotalVal').textContent = formatPrice(subtotal);
   document.getElementById('discountVal').textContent = `-${formatPrice(discount)}`;
   document.getElementById('shippingVal').textContent = shipping === 0 ? dict.freeShipping : formatPrice(shipping);
-  document.getElementById('totalVal').textContent = formatPrice(total);
+  document.getElementById('totalVal').innerHTML = `
+    <div>${escapeHtml(formatPrice(total))}</div>
+    ${totalEquiv ? `<div class="fx-equiv" style="text-align:right;">${escapeHtml(totalEquiv)}</div>` : ''}
+  `;
 }
 
 function applyPromoCode() {
@@ -1118,7 +1233,7 @@ function openCheckoutModal() {
   }
   const { total } = computeTotals();
   document.getElementById('checkoutTotalLabel').textContent = t().total;
-  document.getElementById('checkoutTotalVal').textContent = formatPrice(total);
+  updateCheckoutTotalDisplay(total);
   onCourierChange();
   renderCheckoutPaymentDetails();
   closeCart();
@@ -1274,7 +1389,6 @@ async function cancelCustomerOrder(orderId) {
   }
 }
 
-
 function openOrdersModal() {
   const dict = t();
   const container = document.getElementById('ordersListContainer');
@@ -1285,6 +1399,7 @@ function openOrdersModal() {
       .map((ord) => {
         const waUrl = buildWhatsAppOrderUrl(ord);
         const ordIdEsc = escapeJsAttr(ord.id);
+        const ordEquiv = formatEquivalentPrices(ord.total);
         return `
           <div class="order-card">
             <div class="order-top">
@@ -1300,7 +1415,10 @@ function openOrdersModal() {
             </div>
             <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
               <span>${escapeHtml(dict.total)}</span>
-              <span>${escapeHtml(formatPrice(ord.total))}</span>
+              <span style="text-align:right;">
+                <div>${escapeHtml(formatPrice(ord.total))}</div>
+                ${ordEquiv ? `<div class="fx-equiv">${escapeHtml(ordEquiv)}</div>` : ''}
+              </span>
             </div>
             <a class="wa-link-btn" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">
               <span>💬</span>
@@ -1331,7 +1449,6 @@ function handleBackdropClick(e, id, closeFn) {
   if (e.target.id === id) closeFn();
 }
 
-// ຜູກຟັງຊັນເຂົ້າກັບ window ເພື່ອໃຫ້ inline handlers (onclick / onchange) ໃນ HTML ເອີ້ນໃຊ້ໄດ້
 Object.assign(window, {
   handleSmartImageError,
   navigateToProductPage,
@@ -1364,12 +1481,12 @@ document.getElementById('langSelect').addEventListener('change', (e) => {
   saveState();
   applyTranslations();
 });
-const adminLink = document.getElementById("adminPortalLink");
-const isAdminMode = new URLSearchParams(window.location.search).get("admin") === "1";
-if (adminLink && !isAdminMode) {
-  adminLink.style.display = "none";
-}
 
+const adminLink = document.getElementById('adminPortalLink');
+const isAdminMode = new URLSearchParams(window.location.search).get('admin') === '1';
+if (adminLink && !isAdminMode) {
+  adminLink.style.display = 'none';
+}
 
 window.addEventListener('hashchange', syncRouteView);
 
