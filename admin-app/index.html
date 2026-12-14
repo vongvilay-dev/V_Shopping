@@ -191,6 +191,60 @@
       background: #fff;
     }
 
+    .inline-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .inline-add-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .star-editor {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .star-buttons {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .star-btn {
+      font-size: 20px;
+      line-height: 1;
+      padding: 2px 3px;
+      color: #cbd5e1;
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+
+    .star-btn.active {
+      color: var(--warning);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .star-display {
+      color: var(--warning);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
     .fx-inline-row {
       display: flex;
       gap: 6px;
@@ -410,14 +464,43 @@
               <label for="prodName">ຊື່ສິນຄ້າ</label>
               <input type="text" id="prodName" required />
             </div>
+
             <div class="form-group">
-              <label for="prodCategory">ໝວດໝູ່</label>
+              <label for="prodCategory">ໝວດໝູ່ (Category)</label>
               <select id="prodCategory">
                 <option value="electronics">electronics</option>
                 <option value="accessories">accessories</option>
                 <option value="home">home</option>
               </select>
+              <div class="inline-add-row">
+                <input type="text" id="newCategoryInput" placeholder="ເພີ່ມໝວດໝູ່ໃໝ່..." />
+                <button type="button" class="btn btn-light" id="addCategoryBtn" style="padding:7px 10px;font-size:12px;">+ ເພີ່ມ</button>
+              </div>
             </div>
+
+            <div class="form-group">
+              <label for="prodRatingInput">ແກ້ໄຂດາວ (Rating 1 - 5)</label>
+              <div class="star-editor">
+                <div class="star-buttons" id="starButtons" aria-label="ເລືອກຄະແນນດາວ">
+                  <button type="button" class="star-btn active" data-star="1" title="1 ດາວ">★</button>
+                  <button type="button" class="star-btn active" data-star="2" title="2 ດາວ">★</button>
+                  <button type="button" class="star-btn active" data-star="3" title="3 ດາວ">★</button>
+                  <button type="button" class="star-btn active" data-star="4" title="4 ດາວ">★</button>
+                  <button type="button" class="star-btn active" data-star="5" title="5 ດາວ">★</button>
+                </div>
+                <input
+                  type="number"
+                  id="prodRatingInput"
+                  min="1"
+                  max="5"
+                  step="0.5"
+                  value="5"
+                  style="width:74px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12.5px;"
+                />
+                <span id="prodRatingLabel" style="font-size:12px;color:var(--muted);font-weight:700;">5.0 / 5</span>
+              </div>
+            </div>
+
             <div class="form-group">
               <label for="prodPrice">ລາຄາຂາຍ (LAK)</label>
               <input type="number" id="prodPrice" min="0" required />
@@ -440,11 +523,13 @@
               </div>
               <small class="fx-inline-hint" id="prodFxHint">ປ້ອນເງິນຕ່າງປະເທດແລ້ວກົດ "ແປງເປັນ LAK" ເພື່ອຄິດໄລ່ຕົ້ນທຶນ + ກຳໄລ 60%</small>
             </div>
+
             <div class="form-group">
               <label for="prodBadge">ປ້າຍ (Badge)</label>
               <input type="text" id="prodBadge" placeholder="NEW / HOT" />
             </div>
           </div>
+
           <div class="form-group">
             <label for="prodImg">ລິ້ງຮູບພາບ (ຮອງຮັບ Google Drive URL)</label>
             <input type="text" id="prodImg" placeholder="https://..." />
