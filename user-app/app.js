@@ -657,18 +657,6 @@ function copyContactValue(val) {
   }
 }
 
-async function fetchPaymentChannelsFromGoogleSheet() {
-  try {
-    const channels = await StoreAPI.getPaymentChannels();
-    if (Array.isArray(channels) && channels.length) {
-      state.paymentChannels = channels;
-      saveState();
-      renderCheckoutPaymentDetails();
-    }
-  } catch (err) {
-    console.warn('Could not fetch payment channels from Google Sheets:', err);
-  }
-}
 
 async function fetchPromoInfoFromGoogleSheet() {
   try {
