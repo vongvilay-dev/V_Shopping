@@ -22,6 +22,8 @@
       --success: #059669;
       --danger: #dc2626;
       --warning: #d97706;
+      --variant-active: #ec4899;
+      --variant-active-bg: #fdf2f8;
       --radius: 14px;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
     }
@@ -298,6 +300,69 @@
       color: var(--muted);
     }
 
+    /* Variants Box */
+    .variants-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-2);
+      margin-bottom: 14px;
+    }
+
+    .variants-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .variants-head h3 {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .variant-draft-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .variant-preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .variant-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .variant-chip.active {
+      border-color: var(--variant-active);
+      background: var(--variant-active-bg);
+      color: #be185d;
+    }
+
+    .variant-chip img {
+      width: 28px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #e2e8f0;
+    }
+
     .list-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -530,8 +595,38 @@
             </div>
           </div>
 
+          <!-- ຕົວເລືອກສິນຄ້າ (Variants / ຂະໜາດ / ບໍລິມາດ) -->
+          <div class="variants-box">
+            <div class="variants-head">
+              <h3>ຕົວເລືອກສິນຄ້າ (ຂະໜາດ / ບໍລິມາດ / ລຸ້ນ)</h3>
+              <span style="font-size:12px;color:var(--muted);">ກົດເລືອກຕົວເລືອກເພື່ອທົດລອງສະແດງຜົນ ຫຼື ແກ້ໄຂ</span>
+            </div>
+
+            <div class="variant-draft-grid">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="varLabelInput">ຊື່ຕົວເລືອກ</label>
+                <input type="text" id="varLabelInput" placeholder="ເຊັ່ນ: 17.5L (ຖັງໃຫຍ່)" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="varPriceInput">ລາຄາຕົວເລືອກ (LAK)</label>
+                <input type="number" id="varPriceInput" min="0" placeholder="0" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="varImgInput">ຮູບຕົວເລືອກ (URL)</label>
+                <input type="text" id="varImgInput" placeholder="https://... (ຖ້າບໍ່ໃສ່ຈະໃຊ້ຮູບຫຼັກ)" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="btn btn-primary" id="addVariantBtn" style="padding:7px 12px;font-size:12px;">+ ເພີ່ມຕົວເລືອກ</button>
+              <button type="button" class="btn btn-success" id="varMarkup60Btn" style="padding:7px 12px;font-size:12px;">+60% ລາຄາຕົວເລືອກ</button>
+            </div>
+
+            <div class="variant-preview-bar" id="variantChipsList"></div>
+          </div>
+
           <div class="form-group">
-            <label for="prodImg">ລິ້ງຮູບພາບ (ຮອງຮັບ Google Drive URL)</label>
+            <label for="prodImg">ລິ້ງຮູບພາບຫຼັກ (ຮອງຮັບ Google Drive URL)</label>
             <input type="text" id="prodImg" placeholder="https://..." />
           </div>
           <div class="form-group">
